@@ -1,5 +1,7 @@
 # Cells: type registry (VTKBase vocabulary), iterators, plain-data converters.
+using Test
 using WriteVTK
+using VTK
 
 @testset "cells" begin
     # unit hex + an interior-diagonal tetrahedron, matching the oracle setup
@@ -7,14 +9,16 @@ using WriteVTK
     VTK.allocate!(grid, 2)
     pts = VTK.Points()
     VTK.npoints!(pts, 8)
-    corners = [(0,0,0), (1,0,0), (1,1,0), (0,1,0),
-               (0,0,1), (1,0,1), (1,1,1), (0,1,1)]
+    corners = [
+        (0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
+        (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1),
+    ]
     for (i, c) in enumerate(corners)
         pts[i] = c
     end
     VTK.set_points!(grid, pts)
-    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_HEXAHEDRON, [0,1,2,3,4,5,6,7])
-    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_TETRA, [0,1,2,4])
+    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_HEXAHEDRON, [0, 1, 2, 3, 4, 5, 6, 7])
+    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_TETRA, [0, 1, 2, 4])
 
     # registry: ids and names come from VTKBase
     @test VTK.cell_type(grid, 1) == VTK.VTKCellTypes.VTK_HEXAHEDRON
@@ -29,10 +33,10 @@ using WriteVTK
     c1 = VTK.cell(grid, 1)
     @test c1 isa VTK.MeshCell
     @test c1.ctype == VTK.VTKCellTypes.VTK_HEXAHEDRON
-    @test c1.connectivity == [1,2,3,4,5,6,7,8]
+    @test c1.connectivity == [1, 2, 3, 4, 5, 6, 7, 8]
     @test [c.ctype for c in VTK.eachcell(grid)] == [c.ctype for c in VTK.cells(grid)]
     @test [c.connectivity for c in VTK.eachcell(grid)] ==
-          [c.connectivity for c in VTK.cells(grid)]
+        [c.connectivity for c in VTK.cells(grid)]
     @test length(VTK.cells(grid)) == VTK.ncells(grid)
 
     # points (vtkPoints stores coordinates as Float32 by default)
@@ -62,9 +66,9 @@ end
     VTK.allocate!(grid, 1)
     pts = VTK.Points()
     VTK.npoints!(pts, 4)
-    pts[1] = (0,0,0); pts[2] = (1,0,0); pts[3] = (0,1,0); pts[4] = (0,0,1)
+    pts[1] = (0, 0, 0); pts[2] = (1, 0, 0); pts[3] = (0, 1, 0); pts[4] = (0, 0, 1)
     VTK.set_points!(grid, pts)
-    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_TETRA, [0,1,2,3])
+    VTK.insert_cell!(grid, VTK.VTKCellTypes.VTK_TETRA, [0, 1, 2, 3])
 
     path = joinpath(@__DIR__, "tmp_writevtk_interop")  # WriteVTK appends .vtu
     vtk = WriteVTK.vtk_grid(path, Matrix(VTK.coordinates(grid)), VTK.cells(grid))
@@ -74,7 +78,7 @@ end
     @test VTK.npoints(grid2) == 4
     @test VTK.cell_type(grid2, 1) == VTK.VTKCellTypes.VTK_TETRA
     @test collect(VTK.eachpoint(grid2)) ==
-        [(0,0,0), (1,0,0), (0,1,0), (0,0,1)]
+        [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
     rm(path * ".vtu")
 end
 
@@ -111,7 +115,7 @@ end
     grid = VTK.UnstructuredGrid()
     pts = VTK.Points()
     VTK.npoints!(pts, 3)
-    pts[1] = (0,0,0); pts[2] = (1,0,0); pts[3] = (0,1,0)
+    pts[1] = (0, 0, 0); pts[2] = (1, 0, 0); pts[3] = (0, 1, 0)
     VTK.set_points!(grid, pts)
     arr = VTK.data_array(Float64, 1)
     VTK.resize!(arr, 3)
@@ -124,4 +128,48 @@ end
         GC.gc(true)
     end
     @test view_of_grid == [5.0 6.0 7.0]
+end
+
+@testset "bulk point construction in UnstructuredGrid" begin
+    coordinates = Float32[
+        0 1 1 0 0 1 1 0;
+        0 0 1 1 0 0 1 1;
+        0 0 0 0 1 1 1 1
+    ]
+    expected = copy(coordinates)
+
+    input_cells = [
+        VTK.MeshCell(
+            VTK.VTKCellTypes.VTK_HEXAHEDRON,
+            1:8,
+        ),
+    ]
+
+    grid = VTK.UnstructuredGrid(coordinates, input_cells)
+    result = VTK.coordinates(grid)
+
+    @test eltype(result) == Float32
+    @test size(result) == (3, 8)
+    @test Array(result) == expected
+
+    @test VTK.npoints(grid) == 8
+    @test VTK.ncells(grid) == 1
+    @test VTK.cell_type(grid, 1).vtk_id ==
+        VTK.VTKCellTypes.VTK_HEXAHEDRON.vtk_id
+    @test VTK.cell_connectivity(grid, 1) == collect(1:8)
+
+    # The default constructor copies the Julia input.
+    coordinates[1, 1] = 99
+    @test result[1, 1] == 0
+
+    @test_throws ArgumentError VTK.UnstructuredGrid(
+        zeros(Float32, 2, 8),
+        input_cells,
+    )
+
+    @test_throws ArgumentError VTK.UnstructuredGrid(
+        expected,
+        input_cells;
+        storage = :adopt,
+    )
 end

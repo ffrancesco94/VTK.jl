@@ -73,18 +73,19 @@ Construct an unstructured grid from a `3×n` coordinate matrix and a vector of
 VTKBase `MeshCell`s (e.g. from `cells(grid)`), with 1-based connectivity —
 the inverse of `cells`/`coordinates`.
 """
-function UnstructuredGrid(pts::AbstractMatrix{<:Real},
-                          cl::AbstractVector{<:MeshCell})
-    size(pts, 1) == 3 || throw(ArgumentError(
-        "points must be a 3×n coordinate matrix, got $(size(pts, 1))×$(size(pts, 2))"))
+function UnstructuredGrid(
+        pts::AbstractMatrix{<:Real},
+        cl::AbstractVector{<:MeshCell};
+        storage::Symbol = :copy
+    )
+    size(pts, 1) == 3 || throw(
+        ArgumentError(
+            "points must be a 3×n coordinate matrix, got $(size(pts, 1))×$(size(pts, 2))"
+        )
+    )
     grid = UnstructuredGrid()
     allocate!(grid, length(cl))
-    p = Points()
-    npoints!(p, size(pts, 2))
-    for j in axes(pts, 2)
-        p[j] = ntuple(k -> Float64(pts[k, j]), 3)
-    end
-    set_points!(grid, p)
+    set_points!(grid, pts; storage = storage)
     for c in cl
         insert_cell!(grid, Int(c.ctype.vtk_id), collect(c.connectivity) .- 1)
     end

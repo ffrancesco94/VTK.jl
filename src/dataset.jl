@@ -49,6 +49,47 @@ function Points()
     return Points_new()
 end
 
+# Every Point-set contructor needs the same shape checks, copy behaviour, etc.
+# So we just make one now to be reused
+function _array_for_storage(values::AbstractArray, storage::Symbol)
+    storage === :copy && return data_array(values)
+    storage === :adopt && return adopt_data_array(values) # TBD
+    throw(ArgumentError("`storage` must be :copy or :adopt, got $(repr(storage))"))
+end
+
+"""
+    Points(values, storage)
+
+Constructor for `Points` given a `3×n` matrix. Storage can be `copy` or `adopt`. 
+"""
+function Points(values::AbstractMatrix{T}; storage::Symbol = :copy) where {T <: Real}
+    size(values, 1) == 3 || throw(
+        ArgumentError(
+            "`values` must be a 3xn matrix, got $(size(values, 1))x$(size(values, 2))"
+        )
+    )
+    array = _array_for_storage(values, storage)
+    ncomponents(array) == 3 || error("Internal error: point array does not have 3 components")
+    result = Points()
+    SetData(result, array.obj)
+    return result
+end
+
+""" 
+    set_points!(grid, values, storage) -> grid 
+
+Replaces the point set in a `vtkPointSet` with the given values and returns it. 
+"""
+function set_points!(
+        grid::VTKSmartPointer{<:vtkPointSet},
+        values::AbstractMatrix{<:Real};
+        storage::Symbol = :copy
+    )
+    SetPoints(grid, Points(values; storage = storage))
+    return grid
+end
+
+
 # ---- generic hierarchy-aware downcast --------------------------------------
 # DOWNCAST_REGISTRY maps exact VTK class names to typed constructors. The
 # IsA fallback handles derived classes; unknown data objects remain available
@@ -185,7 +226,7 @@ function npoints!(pts::VTKSmartPointer{<:vtkPoints}, n::Integer)
     return pts
 end
 
-set_points!(grid, pts) = SetPoints(grid, pts)
+set_points!(grid::VTKSmartPointer{<:vtkPointSet}, pts::VTKSmartPointer{<:vtkPoints}) = SetPoints(grid, pts)
 
 function allocate!(grid::VTKSmartPointer{<:vtkUnstructuredGrid}, n::Integer)
     n >= 0 || throw(ArgumentError("cell allocation must be nonnegative, got $n"))
