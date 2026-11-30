@@ -2,7 +2,7 @@
 # and conversion to/from plain Julia mesh descriptions (VTKBase MeshCell),
 # which interop directly with WriteVTK/ReadVTK.
 
-using VTKBase: VTKBase, VTKCellTypes, MeshCell
+using VTKBase: MeshCell, VTKBase, VTKCellTypes
 
 # VTKBase's cell type registry: names <-> VTK ids, e.g. VTKCellTypes.VTK_HEXAHEDRON.
 const VTKCellType = VTKCellTypes.VTKCellType
@@ -91,6 +91,50 @@ function UnstructuredGrid(
     end
     return grid
 end
+
+# Helpers for bulk insertion of cells
+
+function _normalise_meshcells(input::AbstractVector{<:MeshCell}, np::Integer)
+    offsets = Int64[0]
+    connectivity = Int64[]
+    types = Int64[]
+
+    for item in input
+        ids = Int.(collect(item.connectivity)) .- 1
+        type_id = Int(item.ctype.vtk_id)
+        _validate_cell(type_id, ids, np)
+        push!(types, type_id)
+        append!(connectivity, ids)
+        push!(offsets, length(connectivity))
+    end
+
+    return types, offsets, connectivity
+end
+
+function _normalise_polycells(input, np::Integer, minimum::Integer, label)
+    offsets = Int64[0]
+    connectivity = Int64[]
+
+    for cell in input
+        ids = Int.(collect(cell)) .- 1
+        length(ids) >= minimum || throw(
+            ArgumentError(
+                "$label cells need at least $minimum point ids, got $(length(ids))"
+            )
+        )
+        for id in ids
+            0 <= id < np || throw(
+                ArgumentError(
+                    "$label point id $(id + 1) is outside 1:$np"
+                )
+            )
+        end
+        append!(connectivity, ids)
+        push!(offsets, length(connectivity))
+    end
+    return offsets, connectivity
+end
+
 
 # Accept VTKCellType directly in insert_cell! (uses the VTKBase vocabulary).
 insert_cell!(grid, celltype::VTKCellTypes.VTKCellType, point_ids) =
