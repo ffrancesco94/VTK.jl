@@ -1,32 +1,17 @@
 using VTK
 using Test
 
+if !isdefined(@__MODULE__, :unit_hex_grid)
+    include(joinpath(@__DIR__, "fixtures.jl"))
+end
+
 # Legacy VTK format I/O (.vtk). Round-trips through VTK.jl's own
 # reader/writer; the writer emits ASCII legacy format.
 
 @testset "legacy VTK I/O" begin
     mktempdir() do dir
         # ---- unstructured grid round-trip ----
-        coords = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
-                  (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
-        pts = VTK.Points()
-        VTK.npoints!(pts, 8)
-        for (i, c) in enumerate(coords)
-            pts[i] = c
-        end
-        ug = VTK.UnstructuredGrid()
-        VTK.set_points!(ug, pts)
-        VTK.allocate!(ug, 1)
-        VTK.insert_cell!(ug, VTK.VTK_HEXAHEDRON, 0:7)
-
-        da = VTK.DoubleArray_new(1)
-        VTK.name!(da, "temperature")
-        VTK.resize!(da, 8)
-        tvals = vec(VTK.data(da))
-        for (i, c) in enumerate(coords)
-            tvals[i] = sum(c)
-        end
-        VTK.add_array!(VTK.point_data(ug), da)
+        ug = hex_mesh_with_temperature()
 
         path = joinpath(dir, "hex.vtk")
         VTK.write_legacy_vtk(ug, path)
@@ -47,11 +32,9 @@ using Test
         @test c[:, 1] == [0, 0, 0]
         @test c[:, 7] == [1, 1, 1]
 
-        # ---- poly data round-trip ----
-        # (skipped: PolyData() constructor not exposed; unstructured grid
-        #  covers the generic reader/writer path)
+        # XML PolyData roundtrips are covered in io_xml.jl.
 
         # ---- missing file error ----
-        @test_throws Exception VTK.read_legacy_vtk(joinpath(dir, "nonexistent.vtk"))
+        @test_throws VTK.VTKError VTK.read_legacy_vtk(joinpath(dir, "nonexistent.vtk"))
     end
 end

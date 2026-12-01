@@ -96,6 +96,23 @@ function scalar_values(mb, name)
     return copy(vec(VTK.data(array)))
 end
 
+function check_transient_reader(reader, values)
+    @test VTK.timesteps(reader) == [0.0, 0.5]
+    @test length(reader) == 2
+
+    # Read out of order, then use time-based lookup.
+    second = VTK.read_timestep(reader, 2)
+    @test values(second) == collect(10.0:17.0)
+    first = VTK.read_timestep(reader, 1)
+    @test values(first) == collect(0.0:7.0)
+    at_half = VTK.read_at(reader, 0.5)
+    @test values(at_half) == collect(10.0:17.0)
+
+    @test_throws ArgumentError VTK.read_at(reader, 0.25)
+    @test_throws BoundsError VTK.read_timestep(reader, 0)
+    @test_throws BoundsError VTK.read_timestep(reader, 3)
+    return second
+end
 
 @testset "CFD readers (EnSight Gold / CGNS / PVT)" begin
     @testset "EnSight Gold" begin
@@ -129,9 +146,6 @@ end
 
             reader = VTK.EnSightReader(transient_path)
 
-            @test VTK.timesteps(reader) == [0.0, 0.5]
-            @test length(reader) == 2
-
             # Callers receive isolated timestep metadata, not the reader's
             # mutable internal vector.
             times = VTK.timesteps(reader)
@@ -140,22 +154,9 @@ end
             @test VTK.timesteps(reader) == [0.0, 0.5]
             @test length(reader) == 2
 
-            # Read out of order to ensure selection is not just "advance once".
-            mb1 = VTK.read_timestep(reader, 2)
-            @test scalar_values(mb1, "s") == collect(10.0:17.0)
+            mb1 = check_transient_reader(reader, mb -> scalar_values(mb, "s"))
             @test VTK.npoints(VTK.block(mb1, 1)) == 8
             @test VTK.ncells(VTK.block(mb1, 1)) == 1
-
-            mb0 = VTK.read_timestep(reader, 1)
-            @test scalar_values(mb0, "s") == collect(0.0:7.0)
-
-            # Time-based lookup.
-            mb_at = VTK.read_at(reader, 0.5)
-            @test scalar_values(mb_at, "s") == collect(10.0:17.0)
-
-            @test_throws ArgumentError VTK.read_at(reader, 0.25)
-            @test_throws BoundsError VTK.read_timestep(reader, 0)
-            @test_throws BoundsError VTK.read_timestep(reader, 3)
 
             # Collected steps use detached copies by default and must retain
             # their own values after the reader advances again.
@@ -218,28 +219,10 @@ end
 
             reader = VTK.CGNSReader(path)
 
-            @test VTK.timesteps(reader) == [0.0, 0.5]
-            @test length(reader) == 2
-
-            # Read out of order: second step first.
-            mb1 = VTK.read_timestep(reader, 2)
+            mb1 = check_transient_reader(reader, density_values)
             zone1 = cgns_zone(mb1)
-
-            @test density_values(mb1) == collect(10.0:17.0)
             @test VTK.npoints(zone1) == 8
             @test VTK.ncells(zone1) == 1
-
-            # Then return to the first step.
-            mb0 = VTK.read_timestep(reader, 1)
-            @test density_values(mb0) == collect(0.0:7.0)
-
-            # Exercise the common time-based interface.
-            mb_at = VTK.read_at(reader, 0.5)
-            @test density_values(mb_at) == collect(10.0:17.0)
-
-            @test_throws ArgumentError VTK.read_at(reader, 0.25)
-            @test_throws BoundsError VTK.read_timestep(reader, 0)
-            @test_throws BoundsError VTK.read_timestep(reader, 3)
         end
     end
 
@@ -247,7 +230,7 @@ end
     @testset "CGNS missing file" begin
         mktempdir() do dir
             path = joinpath(dir, "nonexistent.cgns")
-            @test_throws Exception VTK.read_cgns(path)
+            @test_throws VTK.VTKError VTK.read_cgns(path)
         end
     end
 

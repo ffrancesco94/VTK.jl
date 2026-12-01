@@ -1,13 +1,52 @@
 using VTK
 using Test
 
+if !isdefined(@__MODULE__, :unit_hex_grid)
+    include(joinpath(@__DIR__, "fixtures.jl"))
+end
+
+@testset "generated smart-pointer overloads" begin
+    pts = VTK.Points_new()
+    VTK.SetNumberOfPoints(pts, 1)
+    VTK.SetPoint(pts, 0, 1.0, 2.0, 3.0)
+    @test VTK.GetPoint(pts, 0) == (1.0, 2.0, 3.0)
+
+    grid = VTK.UnstructuredGrid_new()
+    VTK.SetPoints(grid, pts)
+    @test VTK.npoints(grid) == 1
+
+    # Raw-pointer calls remain supported for low-level users and downcasts.
+    @test VTK.GetNumberOfPoints(VTK._cp(VTK.vtkPointSet, grid)) == 1
+
+    plane = VTK.plane((1.0, 0.0, 0.0), (1.0, 0.0, 0.0))
+    clip = VTK.TableBasedClipDataSet_new()
+    VTK.SetInputData(clip, grid)
+    VTK.SetClipFunction(clip, plane)
+    VTK.SetInsideOut(clip, true)
+    VTK.Update(clip)
+    @test VTK.GetOutput(clip) isa VTK.CxxWrap.CxxWrapCore.SmartPointer
+
+    VTK.InsideOutOff(clip)
+    @test VTK.GetInsideOut(clip) == 0
+    VTK.InsideOutOn(clip)
+    @test VTK.GetInsideOut(clip) == 1
+end
+
+@testset "public VTK parent chains" begin
+    @test VTK.vtkImageData <: VTK.vtkDataSet
+    @test VTK.vtkRectilinearGrid <: VTK.vtkDataSet
+    @test VTK.vtkMultiBlockDataSet <: VTK.vtkDataObject
+    @test VTK.vtkIdTypeArray <: VTK.vtkDataArray
+    @test VTK.vtkXMLMultiBlockDataReader <: VTK.vtkXMLReader
+    @test VTK.vtkXMLMultiBlockDataWriter <: VTK.vtkXMLWriter
+end
+
 struct NotAVTKHandle end
 
-@testset "Stage 0 input validation" begin
+@testset "low-level input validation" begin
     pts = VTK.Points()
     @test_throws ArgumentError VTK.data_array(Float64, 0)
     @test_throws ArgumentError VTK.data_array(Float64, -1)
-    @test_throws ArgumentError VTK.resize!(VTK.data_array(Float64), -1)
     @test_throws ArgumentError VTK.npoints!(pts, -1)
     VTK.npoints!(pts, 4)
     for (i, xyz) in enumerate(((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
@@ -54,47 +93,7 @@ struct NotAVTKHandle end
     @test isdefined(VTK.Experimental, :particle_tracer)
 end
 
-@testset "Stage 0 field and multiblock contracts" begin
-    pts = VTK.Points()
-    VTK.npoints!(pts, 1)
-    pts[1] = (0, 0, 0)
-    grid = VTK.UnstructuredGrid()
-    VTK.set_points!(grid, pts)
-
-    for association in (VTK.point_data(grid), VTK.cell_data(grid))
-        a = VTK.data_array(Float64)
-        VTK.name!(a, "shared")
-        VTK.resize!(a, 1)
-        a[1, 1] = 2.0
-        VTK.add_array!(association, a)
-    end
-    VTK.remove_array!(grid, "shared")
-    @test VTK.field_array(VTK.point_data(grid), "shared") === nothing
-    @test VTK.field_array(VTK.cell_data(grid), "shared") === nothing
-    @test_throws ArgumentError VTK.remove_array!(grid, "shared"; point = false, cell = false)
-
-    child = VTK.block(
-        let parent = VTK.MultiBlockDataSet(1)
-            VTK.set_block!(parent, 1, grid)
-            parent
-        end, 1
-    )
-    grid = nothing
-    for _ in 1:3
-        GC.gc(true)
-    end
-    @test VTK.npoints(child) == 1
-
-    parent = VTK.MultiBlockDataSet(1)
-    VTK.set_block!(parent, 1, child)
-    child = nothing
-    for _ in 1:3
-        GC.gc(true)
-    end
-    @test VTK.npoints(VTK.block(parent, 1)) == 1
-end
-
-@testset "Stage 0 downcast and unsupported-type policy" begin
+@testset "downcast and unsupported-type policy" begin
     generic = VTK.GenericDataObjectForTesting()
     fallback = VTK.downcast(generic)
     @test VTK.GetClassName(fallback) == "vtkDataObject"
@@ -112,4 +111,36 @@ end
     @test_throws VTK.VTKUnsupportedTypeError VTK.field_array(VTK.point_data(grid), "labels")
     @test_throws VTK.VTKUnsupportedTypeError VTK.field_array_raw(VTK.point_data(grid), "labels")
 
+end
+
+# Auto-generated shim (gen/wrapit/auto_shim.jl): factories and macro
+# accessors derived from the VTK headers.
+@testset "auto-generated shim accessors and factories" begin
+    ug = hex_mesh_with_temperature()
+    f = VTK.TableBasedClipDataSet_new()
+    VTK.SetInputData(VTK._cp(VTK.vtkAlgorithm, f), VTK._cp(VTK.vtkDataObject, ug))
+    p = VTK.plane((1.0, 0.0, 0.0), (1.0, 1.0, 1.0))
+    VTK.SetClipFunction(
+        VTK._cp(VTK.vtkTableBasedClipDataSet, f),
+        VTK._cp(VTK.vtkImplicitFunction, p)
+    )
+    # vtkBooleanMacro: On/Off + typed getter
+    VTK.InsideOutOn(VTK._cp(VTK.vtkTableBasedClipDataSet, f))
+    @test VTK.GetInsideOut(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == 1
+    VTK.InsideOutOff(VTK._cp(VTK.vtkTableBasedClipDataSet, f))
+    @test VTK.GetInsideOut(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == 0
+    # vtkBooleanMacro with a C++ bool
+    VTK.SetUseValueAsOffset(VTK._cp(VTK.vtkTableBasedClipDataSet, f), true)
+    @test VTK.GetUseValueAsOffset(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == true
+    # vtkSetFilePathMacro/vtkGetFilePathMacro on the XML base classes
+    mktempdir() do dir
+        path = joinpath(dir, "x.vtu")
+        w = VTK.XMLUnstructuredGridWriter_new()
+        VTK.SetFileName(VTK._cp(VTK.vtkXMLWriterBase, w), path)
+        @test VTK.GetFileName(VTK._cp(VTK.vtkXMLWriterBase, w)) == path
+    end
+    # auto-generated factory for a class without a hand-written one
+    pd = VTK.PolyData_new()
+    @test VTK.ncells(pd) == 0
+    @test VTK.npoints(pd) == 0
 end

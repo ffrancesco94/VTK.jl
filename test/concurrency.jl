@@ -1,6 +1,10 @@
 using VTK
 using Test
 
+if !isdefined(@__MODULE__, :unit_hex_grid)
+    include(joinpath(@__DIR__, "fixtures.jl"))
+end
+
 @testset "concurrent pipelines with GC pressure" begin
     n = max(16, 4 * Threads.nthreads())
     results = Vector{Any}(undef, n)

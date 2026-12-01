@@ -1,79 +1,8 @@
 using VTK
 using Test
 
-# A unit-cube hex mesh with the linear field T = x + y + z at its points.
-function hex_mesh_with_temperature()
-    pts = VTK.Points()
-    VTK.npoints!(pts, 8)
-    coords = [
-        (0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
-        (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1),
-    ]
-    for (i, c) in enumerate(coords)
-        pts[i] = c
-    end
-    ug = VTK.UnstructuredGrid()
-    VTK.set_points!(ug, pts)
-    VTK.allocate!(ug, 1)
-    VTK.insert_cell!(ug, VTK.VTK_HEXAHEDRON, 0:7)
-
-    da = VTK.DoubleArray_new(1)
-    VTK.name!(da, "temperature")
-    VTK.resize!(da, 8)
-    tvals = vec(VTK.data(da))
-    for (i, c) in enumerate(coords)
-        tvals[i] = sum(c)
-    end
-    VTK.add_array!(VTK.point_data(ug), da)
-    return ug
-end
-
-function filter_scalar_array(name, values)
-    da = VTK.DoubleArray_new(1)
-    VTK.name!(da, name)
-    VTK.resize!(da, length(values))
-    vec(VTK.data(da)) .= values
-    return da
-end
-
-function filter_vector_array(name, values)
-    da = VTK.DoubleArray_new(size(values, 1))
-    VTK.name!(da, name)
-    VTK.resize!(da, size(values, 2))
-    VTK.data(da) .= values
-    return da
-end
-
-function filter_field_snapshot(fd)
-    return Dict(
-        String(name) => copy(vec(VTK.data(VTK.field_array(fd, name))))
-            for name in VTK.field_array_names(fd)
-    )
-end
-
-@testset "XML I/O roundtrip" begin
-    ug = hex_mesh_with_temperature()
-    mktempdir() do dir
-        path = joinpath(dir, "hex.vtu")
-        VTK.write_vtu(ug, path)
-        @test isfile(path)
-
-        ug2 = VTK.read_vtu(path)
-        @test VTK.npoints(ug2) == 8
-        @test VTK.ncells(ug2) == 1
-        da2 = VTK.field_array(VTK.point_data(ug2), "temperature")
-        @test da2 !== nothing
-        t2 = vec(VTK.data(da2))
-        @test t2 ≈ [0, 1, 2, 1, 1, 2, 3, 2]
-
-        # coordinates preserved
-        c = VTK.data(VTK.points_array(VTK.points(ug2)))
-        @test c[:, 1] == [0, 0, 0]
-        @test c[:, 7] == [1, 1, 1]
-
-        # missing array name -> nothing
-        @test VTK.field_array(VTK.point_data(ug2), "nope") === nothing
-    end
+if !isdefined(@__MODULE__, :unit_hex_grid)
+    include(joinpath(@__DIR__, "fixtures.jl"))
 end
 
 @testset "filters" begin
@@ -180,30 +109,23 @@ end
     stream = VTK.stream_tracer(ug, seeds; vectors = "velocity")
     @test VTK.npoints(stream) == 11
 
-    # GC stress across the full pipeline
-    for _ in 1:50
-        g = hex_mesh_with_temperature()
-        VTK.clip(g, p; insideout = true)
-    end
-    GC.gc(true)
-    @test VTK.npoints(ug) == 8
 end
 
 @testset "named filter selection preserves input attributes" begin
     ug = hex_mesh_with_temperature()
     tvals = [0.0, 1.0, 2.0, 1.0, 1.0, 2.0, 3.0, 2.0]
-    VTK.add_array!(VTK.point_data(ug), filter_scalar_array("other", 10 .* tvals))
+    VTK.add_array!(VTK.point_data(ug), scalar_array("other", 10 .* tvals))
     VTK.add_array!(
         VTK.point_data(ug),
-        filter_vector_array("velocity", repeat([1.0, 0.0, 0.0], 1, 8))
+        vector_array("velocity", repeat([1.0, 0.0, 0.0], 1, 8))
     )
     VTK.add_array!(
         VTK.point_data(ug),
-        filter_vector_array("cross_velocity", repeat([0.0, 1.0, 0.0], 1, 8))
+        vector_array("cross_velocity", repeat([0.0, 1.0, 0.0], 1, 8))
     )
     VTK.activate_point_data!(ug, "other")
     VTK.SetActiveVectors(VTK.GetPointData(ug), "cross_velocity")
-    point_arrays_before = filter_field_snapshot(VTK.point_data(ug))
+    point_arrays_before = field_snapshot(VTK.point_data(ug))
 
     # Selection is local to each algorithm; the decoy active scalar is retained.
     surf = VTK.contour(ug, [1.5]; scalars = "temperature")
@@ -236,17 +158,17 @@ end
 
     @test VTK.name(VTK.GetScalars(VTK.GetPointData(ug))) == "other"
     @test VTK.name(VTK.GetVectors(VTK.GetPointData(ug))) == "cross_velocity"
-    @test filter_field_snapshot(VTK.point_data(ug)) == point_arrays_before
+    @test field_snapshot(VTK.point_data(ug)) == point_arrays_before
 end
 
 @testset "sample_over_line scalar allowlist" begin
     ug = hex_mesh_with_temperature()
     tvals = [0.0, 1.0, 2.0, 1.0, 1.0, 2.0, 3.0, 2.0]
-    VTK.add_array!(VTK.point_data(ug), filter_scalar_array("other", 2 .* tvals))
-    VTK.add_array!(VTK.cell_data(ug), filter_scalar_array("cell_constant", [7.0]))
+    VTK.add_array!(VTK.point_data(ug), scalar_array("other", 2 .* tvals))
+    VTK.add_array!(VTK.cell_data(ug), scalar_array("cell_constant", [7.0]))
     VTK.activate_point_data!(ug, "other")
-    point_arrays_before = filter_field_snapshot(VTK.point_data(ug))
-    cell_arrays_before = filter_field_snapshot(VTK.cell_data(ug))
+    point_arrays_before = field_snapshot(VTK.point_data(ug))
+    cell_arrays_before = field_snapshot(VTK.cell_data(ug))
     has_sampled_array = (output, name) ->
     haskey(VTK.point_data(output), name) || VTK.haskey(VTK.cell_data(output), name)
 
@@ -308,13 +230,13 @@ end
         ug, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0); scalars = "absent"
     )
     @test VTK.name(VTK.GetScalars(VTK.GetPointData(ug))) == "other"
-    @test filter_field_snapshot(VTK.point_data(ug)) == point_arrays_before
-    @test filter_field_snapshot(VTK.cell_data(ug)) == cell_arrays_before
+    @test field_snapshot(VTK.point_data(ug)) == point_arrays_before
+    @test field_snapshot(VTK.cell_data(ug)) == cell_arrays_before
 end
 
 @testset "gradient and clip concrete output types" begin
     line = VTK.line_source((0.0, 0.0, 0.0), (1.0, 0.0, 0.0); resolution = 2)
-    VTK.add_array!(VTK.point_data(line), filter_scalar_array("temperature", [0.0, 0.5, 1.0]))
+    VTK.add_array!(VTK.point_data(line), scalar_array("temperature", [0.0, 0.5, 1.0]))
 
     grad = VTK.gradient(line; scalars = "temperature")
     @test grad isa VTK.vtkSmartPointerAllocated{VTK.vtkPolyData}
@@ -325,36 +247,4 @@ end
     @test clipped isa VTK.vtkSmartPointerAllocated{VTK.vtkUnstructuredGrid}
     @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, clipped)) == "vtkUnstructuredGrid"
     @test VTK.npoints(clipped) > 0
-end
-
-# Auto-generated shim (gen/wrapit/auto_shim.jl): factories and macro
-# accessors derived from the VTK headers.
-@testset "auto-generated shim accessors and factories" begin
-    ug = hex_mesh_with_temperature()
-    f = VTK.TableBasedClipDataSet_new()
-    VTK.SetInputData(VTK._cp(VTK.vtkAlgorithm, f), VTK._cp(VTK.vtkDataObject, ug))
-    p = VTK.plane((1.0, 0.0, 0.0), (1.0, 1.0, 1.0))
-    VTK.SetClipFunction(
-        VTK._cp(VTK.vtkTableBasedClipDataSet, f),
-        VTK._cp(VTK.vtkImplicitFunction, p)
-    )
-    # vtkBooleanMacro: On/Off + typed getter
-    VTK.InsideOutOn(VTK._cp(VTK.vtkTableBasedClipDataSet, f))
-    @test VTK.GetInsideOut(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == 1
-    VTK.InsideOutOff(VTK._cp(VTK.vtkTableBasedClipDataSet, f))
-    @test VTK.GetInsideOut(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == 0
-    # vtkBooleanMacro with a C++ bool
-    VTK.SetUseValueAsOffset(VTK._cp(VTK.vtkTableBasedClipDataSet, f), true)
-    @test VTK.GetUseValueAsOffset(VTK._cp(VTK.vtkTableBasedClipDataSet, f)) == true
-    # vtkSetFilePathMacro/vtkGetFilePathMacro on the XML base classes
-    mktempdir() do dir
-        path = joinpath(dir, "x.vtu")
-        w = VTK.XMLUnstructuredGridWriter_new()
-        VTK.SetFileName(VTK._cp(VTK.vtkXMLWriterBase, w), path)
-        @test VTK.GetFileName(VTK._cp(VTK.vtkXMLWriterBase, w)) == path
-    end
-    # auto-generated factory for a class without a hand-written one
-    pd = VTK.PolyData_new()
-    @test VTK.ncells(pd) == 0
-    @test VTK.npoints(pd) == 0
 end

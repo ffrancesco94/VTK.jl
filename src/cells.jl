@@ -84,15 +84,64 @@ function UnstructuredGrid(
         )
     )
     grid = UnstructuredGrid()
-    allocate!(grid, length(cl))
     set_points!(grid, pts; storage = storage)
-    for c in cl
-        insert_cell!(grid, Int(c.ctype.vtk_id), collect(c.connectivity) .- 1)
-    end
+    types, offsets, connectivity = _normalise_meshcells(cl, size(pts, 2))
+    allocate!(grid, length(types))
+    SetUnstructuredGridCells(
+        grid,
+        CxxWrap.StdLib.StdVector(types),
+        CxxWrap.StdLib.StdVector(offsets),
+        CxxWrap.StdLib.StdVector(connectivity),
+    )
     return grid
 end
 
+# PolyData constructor
+
+function PolyData(
+        values::AbstractMatrix{<:Real};
+        verts = (), lines = (), polys = (), strips = (),
+        storage::Symbol = :copy
+    )
+    pd = PolyData_new()
+    set_points!(pd, values; storage = storage)
+    np = size(values, 2)
+
+    for (input, minimum, label, setter) in (
+            (verts, 1, "vertex", SetVerts),
+            (lines, 2, "line", SetLines),
+            (polys, 3, "polygon", SetPolys),
+            (strips, 3, "triangle strip", SetStrips),
+        )
+        offsets, connectivity = _normalise_polycells(input, np, minimum, label)
+        cells = MakeCellArray(
+            CxxWrap.StdLib.StdVector(offsets),
+            CxxWrap.StdLib.StdVector(connectivity),
+        )
+        setter(pd, cells)
+    end
+
+    BuildCells(pd)
+    return pd
+end
+
 # Helpers for bulk insertion of cells
+
+function _normalise_connectivity(input, np::Integer, label)
+    message = "$label cell connectivity must be a collection of integer point ids"
+    if input isa Union{Real, AbstractString, AbstractChar} || !applicable(iterate, input)
+        throw(ArgumentError(message))
+    end
+
+    input_ids = collect(input)
+    all(id -> id isa Integer, input_ids) || throw(ArgumentError(message))
+    for id in input_ids
+        1 <= id <= np || throw(
+            ArgumentError("$label point id $id is outside 1:$np")
+        )
+    end
+    return Int64.(input_ids) .- 1
+end
 
 function _normalise_meshcells(input::AbstractVector{<:MeshCell}, np::Integer)
     offsets = Int64[0]
@@ -100,7 +149,7 @@ function _normalise_meshcells(input::AbstractVector{<:MeshCell}, np::Integer)
     types = Int64[]
 
     for item in input
-        ids = Int.(collect(item.connectivity)) .- 1
+        ids = _normalise_connectivity(item.connectivity, np, "cell")
         type_id = Int(item.ctype.vtk_id)
         _validate_cell(type_id, ids, np)
         push!(types, type_id)
@@ -116,19 +165,12 @@ function _normalise_polycells(input, np::Integer, minimum::Integer, label)
     connectivity = Int64[]
 
     for cell in input
-        ids = Int.(collect(cell)) .- 1
+        ids = _normalise_connectivity(cell, np, label)
         length(ids) >= minimum || throw(
             ArgumentError(
                 "$label cells need at least $minimum point ids, got $(length(ids))"
             )
         )
-        for id in ids
-            0 <= id < np || throw(
-                ArgumentError(
-                    "$label point id $(id + 1) is outside 1:$np"
-                )
-            )
-        end
         append!(connectivity, ids)
         push!(offsets, length(connectivity))
     end

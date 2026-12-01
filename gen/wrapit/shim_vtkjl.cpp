@@ -95,6 +95,9 @@
 #include <vtkXMLUnstructuredGridReader.h>
 #include <vtkXMLUnstructuredGridWriter.h>
 #include <vtkMatrix3x3.h>
+#include <vtkCellArray.h>
+#include <vtkIdTypeArray.h>
+#include <vtkUnsignedCharArray.h>
 
 #include "shim_vtkjl.h"
 
@@ -370,6 +373,32 @@ public:
 };
 vtkStandardNewMacro(vtkJuliaDerivedPolyData);
 
+// ---- Helpers for bulk dataset constructions ----
+vtkSmartPointer<vtkIdTypeArray> MakeIdArray(
+        const std::vector<int64_t> &values
+        ) {
+    auto array = vtkSmartPointer<vtkIdTypeArray>::New();
+    array->SetNumberOfTuples(static_cast<vtkIdType>(values.size()));
+    if (!values.empty()) {
+        std::copy(values.begin(), values.end(), array->GetPointer(0));
+    }
+    return array;
+}
+
+vtkSmartPointer<vtkCellArray> MakeCellArray(
+        const std::vector<int64_t> &offsetsValues,
+        const std::vector<int64_t> &connectivityValues
+        ) {
+    if (offsetsValues.empty()) {
+        throw std::runtime_error("MakeCellArray: offsets cannot be empty");
+    }
+
+    auto offsets = MakeIdArray(offsetsValues);
+    auto connectivity = MakeIdArray(connectivityValues);
+    auto cells = vtkSmartPointer<vtkCellArray>::New();
+    cells->SetData(offsets.GetPointer(), connectivity.GetPointer());
+    return cells;
+}
 } // namespace
 
 namespace jlcxx {
@@ -953,4 +982,30 @@ void register_shim_methods(jlcxx::Module &mod) {
           double *data = image->GetDirectionMatrix()->GetData();
           return std::vector<double>(data, data+9);
           });
+
+mod.method("MakeCellArray",
+           [](const std::vector<int64_t> &offsetsValues,
+              const std::vector<int64_t> &connectivityValues) {
+             return MakeCellArray(offsetsValues, connectivityValues);
+           });
+
+mod.method("SetUnstructuredGridCells",
+           [](vtkUnstructuredGrid *grid,
+              const std::vector<int64_t> &typeValues,
+              const std::vector<int64_t> &offsetsValues,
+              const std::vector<int64_t> &connectivityValues) {
+             auto types = vtkSmartPointer<vtkUnsignedCharArray>::New();
+             types->SetNumberOfTuples(
+                 static_cast<vtkIdType>(typeValues.size()));
+
+             for (size_t i = 0; i < typeValues.size(); ++i) {
+               types->SetValue(
+                   static_cast<vtkIdType>(i),
+                   static_cast<unsigned char>(typeValues[i]));
+             }
+
+             auto cells =
+                 MakeCellArray(offsetsValues, connectivityValues);
+             grid->SetCells(types, cells);
+           });
 }

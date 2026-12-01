@@ -1,0 +1,241 @@
+using VTK
+using Test
+using ReadVTK
+using WriteVTK
+
+if !isdefined(@__MODULE__, :unit_hex_grid)
+    include(joinpath(@__DIR__, "fixtures.jl"))
+end
+
+@testset "unstructured XML I/O" begin
+    CT = VTK.VTKCellTypes
+    points = unit_hex_points()
+    cells = [
+        VTK.MeshCell(CT.VTK_TETRA, [1, 2, 3, 5]),
+        VTK.MeshCell(CT.VTK_HEXAHEDRON, collect(1:8)),
+    ]
+    grid = VTK.UnstructuredGrid(points, cells)
+    VTK.add_array!(
+        VTK.point_data(grid),
+        scalar_array("temperature", unit_hex_temperature()),
+    )
+
+    mktempdir() do dir
+        path = joinpath(dir, "mixed.vtu")
+        VTK.write_vtu(grid, path)
+        @test isfile(path)
+        reread = VTK.read_vtu(path)
+
+        @test VTK.npoints(reread) == 8
+        @test VTK.ncells(reread) == 2
+        @test VTK.cell_type(reread, 1) == CT.VTK_TETRA
+        @test VTK.cell_type(reread, 2) == CT.VTK_HEXAHEDRON
+        @test VTK.cell_connectivity(reread, 1) == [1, 2, 3, 5]
+        @test VTK.cell_connectivity(reread, 2) == collect(1:8)
+        @test Array(VTK.coordinates(reread)) == points
+        temperature = VTK.field_array(VTK.point_data(reread), "temperature")
+        @test temperature !== nothing
+        @test vec(VTK.data(temperature)) ≈ unit_hex_temperature()
+    end
+end
+
+@testset "PolyData XML I/O" begin
+    pd, points = mixed_topology_polydata()
+    mktempdir() do dir
+        path = joinpath(dir, "topology.vtp")
+        VTK.write_vtp(pd, path)
+        reread = VTK.read_vtp(path)
+
+        @test VTK.npoints(reread) == 6
+        @test VTK.ncells(reread) == 5
+        @test [VTK.cell_type(reread, i) for i in 1:5] ==
+            [VTK.cell_type(pd, i) for i in 1:5]
+        @test [VTK.cell_connectivity(reread, i) for i in 1:5] ==
+            [VTK.cell_connectivity(pd, i) for i in 1:5]
+        @test Array(VTK.coordinates(reread)) == points
+    end
+end
+
+@testset "independent oracle (ReadVTK.jl)" begin
+    grid = hex_mesh_with_temperature()
+    mktempdir() do dir
+        path = joinpath(dir, "hex.vtu")
+        VTK.write_vtu(grid, path; raw_appended = true)
+
+        file = ReadVTK.VTKFile(path)
+        @test ReadVTK.get_points(file) ≈ unit_hex_points()
+        point_data = ReadVTK.get_point_data(file)
+        @test ReadVTK.get_data(point_data["temperature"]) ≈ unit_hex_temperature()
+    end
+end
+
+@testset "WriteVTK interoperability" begin
+    points = Float64[
+        0 1 0 0
+        0 0 1 0
+        0 0 0 1
+    ]
+    cells = [VTK.MeshCell(VTK.VTKCellTypes.VTK_TETRA, [1, 2, 3, 4])]
+    grid = VTK.UnstructuredGrid(points, cells)
+
+    mktempdir() do dir
+        path = joinpath(dir, "external.vtu")
+        vtk_grid(
+            path[1:end-4],
+            Matrix(VTK.coordinates(grid)),
+            VTK.cells(grid),
+        ) do vtk
+            vtk["temperature", VTKPointData()] = collect(0.0:3.0)
+        end
+
+        reread = VTK.read_vtu(path)
+        @test VTK.npoints(reread) == 4
+        @test VTK.ncells(reread) == 1
+        @test VTK.cell_type(reread, 1) == VTK.VTKCellTypes.VTK_TETRA
+        temperature = VTK.field_array(VTK.point_data(reread), "temperature")
+        @test vec(VTK.data(temperature)) ≈ 0.0:3.0
+        @test Array(VTK.coordinates(reread)) ≈ points
+    end
+end
+
+# Structured-grid XML I/O (.vti/.vtr/vts): round-trips through VTK.jl's
+# own readers/writers, cross-checked against ReadVTK.jl/WriteVTK.jl oracles.
+
+# A 2x2x2 image covering the unit cube, origin (0,0,0), spacing (0.5,0.5,0.5).
+function make_vti(dir)
+    path = joinpath(dir, "img.vti")
+    vtk_grid(path[1:end-4], 0.0:0.5:1.0, 0.0:0.5:1.0, 0.0:0.5:1.0) do vtk
+        vtk["temperature", VTKPointData()] = collect(0.0:26.0)
+    end
+    return path
+end
+
+function make_vtr(dir)
+    path = joinpath(dir, "rect.vtr")
+    vtk_grid(path[1:end-4], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0]) do vtk
+        vtk["temperature", VTKPointData()] = collect(0.0:26.0)
+    end
+    return path
+end
+
+function make_vts(dir)
+    path = joinpath(dir, "struct.vts")
+    xs = [x for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
+    ys = [y for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
+    zs = [z for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
+    vtk_grid(path[1:end-4], xs, ys, zs) do vtk
+        vtk["temperature", VTKPointData()] = collect(0.0:26.0)
+    end
+    return path
+end
+
+@testset "structured XML I/O (vti/vtr/vts)" begin
+    mktempdir() do dir
+        # Read WriteVTK output.
+        img = VTK.read_vti(make_vti(dir))
+        @test VTK.npoints(img) == 27
+        da = VTK.field_array(VTK.point_data(img), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        rg = VTK.read_vtr(make_vtr(dir))
+        @test VTK.npoints(rg) == 27
+        da = VTK.field_array(VTK.point_data(rg), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        sg = VTK.read_vts(make_vts(dir))
+        @test VTK.npoints(sg) == 27
+        da = VTK.field_array(VTK.point_data(sg), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        # Write and verify with ReadVTK. VTR/VTS are parse smoke checks;
+        # VTI additionally checks origin and spacing values.
+        out = joinpath(dir, "img_out.vti")
+        VTK.write_vti(img, out)
+        file = ReadVTK.VTKFile(out)
+        @test ReadVTK.get_origin(file) ≈ [0.0, 0.0, 0.0]
+        @test ReadVTK.get_spacing(file) ≈ [0.5, 0.5, 0.5]
+
+        out = joinpath(dir, "rect_out.vtr")
+        VTK.write_vtr(rg, out)
+        file = ReadVTK.VTKFile(out)
+
+        out = joinpath(dir, "struct_out.vts")
+        VTK.write_vts(sg, out)
+        file = ReadVTK.VTKFile(out)
+
+        # Re-read VTK.jl's own written files.
+        img2 = VTK.read_vti(joinpath(dir, "img_out.vti"))
+        @test VTK.npoints(img2) == 27
+        da = VTK.field_array(VTK.point_data(img2), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        rg2 = VTK.read_vtr(joinpath(dir, "rect_out.vtr"))
+        @test VTK.npoints(rg2) == 27
+        da = VTK.field_array(VTK.point_data(rg2), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        sg2 = VTK.read_vts(joinpath(dir, "struct_out.vts"))
+        @test VTK.npoints(sg2) == 27
+        da = VTK.field_array(VTK.point_data(sg2), "temperature")
+        @test vec(VTK.data(da)) ≈ 0.0:26.0
+
+        # Generic downcast on reader outputs.
+        @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, img)) == "vtkImageData"
+        @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, rg)) == "vtkRectilinearGrid"
+        @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, sg)) == "vtkStructuredGrid"
+        @test VTK.downcast(img) isa VTK.vtkSmartPointerAllocated{VTK.vtkImageData}
+        @test VTK.downcast(sg) isa VTK.vtkSmartPointerAllocated{VTK.vtkStructuredGrid}
+        @test VTK.npoints(VTK.downcast(rg)) == 27
+        @test_throws KeyError VTK.DOWNCAST_REGISTRY["vtkFooBar"]
+    end
+end
+
+@testset "multiblock XML I/O (vtm)" begin
+    points = unit_hex_points()
+    cells = unit_hex_cells()
+
+    mktempdir() do dir
+        # WriteVTK writes multiblock sidecars relative to the working directory.
+        # The do-block restores the previous directory even when a test fails.
+        cd(dir) do
+            vtm = vtk_multiblock("case.vtm")
+            fluid_block = multiblock_add_block(vtm, "fluid")
+            vtk_grid(fluid_block, points, cells) do vtk
+                vtk["p", VTKPointData()] = collect(0.0:7.0)
+            end
+            solid_block = multiblock_add_block(vtm, "solid")
+            vtk_grid(solid_block, points, cells) do vtk
+                vtk["p", VTKPointData()] = collect(10.0:17.0)
+            end
+            vtk_save(vtm)
+
+            mb = VTK.read_vtm("case.vtm")
+            @test VTK.nblocks(mb) == 2
+            @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, mb)) ==
+                "vtkMultiBlockDataSet"
+            fluid = VTK.block(mb, 1)
+            @test VTK.nblocks(fluid) == 1
+            g1 = VTK.block(fluid, 1)
+            @test g1 isa VTK.vtkSmartPointerAllocated{VTK.vtkUnstructuredGrid}
+            @test VTK.npoints(g1) == 8
+            @test vec(VTK.data(VTK.field_array(VTK.point_data(g1), "p"))) ≈ 0.0:7.0
+            solid = VTK.block(mb, 2)
+            g2 = VTK.block(solid, 1)
+            @test vec(VTK.data(VTK.field_array(VTK.point_data(g2), "p"))) ≈ 10.0:17.0
+            @test_throws BoundsError VTK.block(mb, 3)
+            @test VTK.downcast(mb) isa VTK.vtkSmartPointerAllocated{VTK.vtkMultiBlockDataSet}
+
+            mb2 = VTK.MultiBlockDataSet(2)
+            VTK.set_block!(mb2, 1, g1)
+            VTK.set_block!(mb2, 2, g2)
+            VTK.write_vtm(mb2, "out.vtm")
+            @test isfile("out.vtm")
+            mb3 = VTK.read_vtm("out.vtm")
+            @test VTK.nblocks(mb3) == 2
+            g3 = VTK.block(mb3, 1)
+            @test vec(VTK.data(VTK.field_array(VTK.point_data(g3), "p"))) ≈ 0.0:7.0
+            g4 = VTK.block(mb3, 2)
+            @test vec(VTK.data(VTK.field_array(VTK.point_data(g4), "p"))) ≈ 10.0:17.0
+        end
+    end
+end

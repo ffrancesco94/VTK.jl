@@ -10697,6 +10697,11 @@ if isdefined(@__MODULE__, Symbol("SetUnsteadySolutionStartTimestep")) && isdefin
         SetUnsteadySolutionStartTimestep(_cp(vtkCGNSReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetUnstructuredGridCells")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
+    SetUnstructuredGridCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnstructuredGrid}, a2, a3, a4) =
+        SetUnstructuredGridCells(_cp(vtkUnstructuredGrid, a1), a2, a3, a4)
+end
+
 if isdefined(@__MODULE__, Symbol("SetUpperThreshold")) && isdefined(@__MODULE__, :vtkThreshold)
     SetUpperThreshold(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}, a2) =
         SetUpperThreshold(_cp(vtkThreshold, a1), a2)

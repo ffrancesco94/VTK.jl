@@ -53,7 +53,9 @@ end
 # So we just make one now to be reused
 function _array_for_storage(values::AbstractArray, storage::Symbol)
     storage === :copy && return data_array(values)
-    storage === :adopt && return adopt_data_array(values) # TBD
+    storage === :adopt && throw(
+        ArgumentError("`storage = :adopt` is not yet implemented")
+    )
     throw(ArgumentError("`storage` must be :copy or :adopt, got $(repr(storage))"))
 end
 

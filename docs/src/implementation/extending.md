@@ -143,7 +143,7 @@ Add a testset to `test/filters.jl` (or a new file + `include` in
 1. **Smoke**: the call runs, output has expected type/point count.
 2. **Oracle**: verify the numbers against an analytic or independent
    result — e.g. gradient of a linear field is constant. For I/O, cross-check
-   against ReadVTK.jl/WriteVTK.jl (see `test/oracle.jl`).
+   against ReadVTK.jl/WriteVTK.jl (see `test/io_xml.jl`).
 
 Then:
 
