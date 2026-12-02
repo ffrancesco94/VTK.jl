@@ -628,3 +628,76 @@ function active_array(
     HasAttributeArray(data.handle, id) || return nothing
     return VTKDataArray(GetAttributeArrayOwned(data.handle, id))
 end
+
+function _dimensions3(value)
+    dims = Tuple(value)
+    length(dims) == 3 || throw(ArgumentError("Dimensions must have three entries"))
+    all(x -> x isa Integer && x >= 0, dims) || throw(ArgumentError("Dimensions must be non-negative integers"))
+    return Int.(dims)
+end
+
+"""
+    ImageData(dims; origin, spacing, direction) -> vtkImageData 
+
+Build a vtkImageData given the dimensions and optionally origin, spacing and direction. 
+"""
+function ImageData(
+        dims;
+        origin = (0.0, 0.0, 0.0),
+        spacing = (1.0, 1.0, 1.0),
+        direction = nothing
+    )
+    nx, ny, nz = _dimensions3(dims)
+    image = ImageData_new()
+    SetDimensions(image, nx, ny, nz)
+    SetOrigin(image, _coordinates3(origin, "origin")...)
+    SetSpacing(image, _coordinates3(spacing, "spacing")...)
+
+    if direction !== nothing
+        size(direction) == (3, 3) || throw(ArgumentError("Direction must be a 3x3 matrix"))
+        all(x -> x isa Real && isfinite(x), direction) ||
+            throw(ArgumentError("Direction must contain finite real values"))
+        # VTK's nine-scalar overload is row-major; Julia iterations are column-major
+        row_major = permutedims(Matrix{Float64}(direction))
+        SetDirectionMatrix(image, row_major...)
+    end
+    return image
+end
+
+"""
+    Rectilineargrid(x, y, z; storage) -> vtkRectilinearGrid 
+
+Builds a vtkRectilinearGrid based on the x, y, z vectors. `storage` is either `:adopt` or `:copy`. 
+"""
+function RectilinearGrid(x, y, z; storage::Symbol = :copy)
+    all(v -> v isa AbstractVector{<:Real}, (x, y, z)) ||
+        throw(ArgumentError("Rectilinear coordinates must be real vectors"))
+    grid = RectilinearGrid_new()
+    SetDimensions(grid, length(x), length(y), length(z))
+    SetXCoordinates(grid, _array_for_storage(x, storage).obj)
+    SetYCoordinates(grid, _array_for_storage(y, storage).obj)
+    SetZCoordinates(grid, _array_for_storage(z, storage).obj)
+    return grid
+end
+
+"""
+    StructuredGrid(values, dims; storage) -> vtkStructuredGrid 
+
+Create a vtkStructuredGrid given the matrix of points and the dimensions. `storage` is either `:adopt` or `:copy`. 
+"""
+function StructuredGrid(
+        values::AbstractMatrix{<:Real},
+        dims;
+        storage::Symbol = :copy
+    )
+    nx, ny, nz = _dimensions3(dims)
+    nx * ny * nz == size(values, 2) || throw(
+        DimensionMismatch(
+            "Dimensions $((nx, ny, nz)) require $(nx * ny * nz) points, got $(size(values, 2))"
+        )
+    )
+    grid = StructuredGrid_new()
+    SetDimensions(grid, nx, ny, nz)
+    set_points!(grid, values; storage = storage)
+    return grid
+end
