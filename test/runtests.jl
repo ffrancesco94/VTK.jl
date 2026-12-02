@@ -5,6 +5,7 @@ using Test
     include("arrays.jl")
     include("bindings_validation.jl")
     include("construction_cells.jl")
+    include("construction_structured.jl")
     include("fields_metadata.jl")
     include("filters.jl")
     include("ownership.jl")

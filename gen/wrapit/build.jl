@@ -183,8 +183,6 @@ const AOS_LEAF_ARRAYS =
 # intermediate implementation class.
 const PARENT_FIXES = [
     "vtkStructuredGrid" => "vtkPointSet",       # vtkStructuredData mixin
-    "vtkImageData" => "vtkDataSet",             # vtkCartesianGrid
-    "vtkRectilinearGrid" => "vtkDataSet",       # vtkStructuredData mixin
     "vtkMultiBlockDataSet" => "vtkDataObject",  # vtkDataObjectTree
     "vtkIdTypeArray" => "vtkDataArray",         # vtkAOSDataArrayTemplate
     "vtkXMLMultiBlockDataReader" => "vtkXMLReader",

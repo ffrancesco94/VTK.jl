@@ -11,6 +11,7 @@ input = [
   "vtkObject.h",
   "vtkDataObject.h",
   "vtkDataSet.h",
+  "vtkCartesianGrid.h",
   "vtkPointSet.h",
   "vtkPoints.h",
   "vtkUnstructuredGrid.h",
