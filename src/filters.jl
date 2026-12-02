@@ -1,21 +1,5 @@
 # filters.jl — Julian conveniences over the wrapped VTK filters.
 
-function _coordinates3(value, label)
-    values = try
-        Tuple(value)
-    catch
-        throw(ArgumentError("$label must contain exactly three real coordinates"))
-    end
-    length(values) == 3 || throw(
-        ArgumentError(
-            "$label must contain exactly three coordinates, got $(length(values))"
-        )
-    )
-    all(x -> x isa Real, values) ||
-        throw(ArgumentError("$label coordinates must be real numbers"))
-    return Float64.(values)
-end
-
 """
     plane(origin, normal) -> vtkPlane
 

@@ -1,6 +1,4 @@
-# cells.jl — cell type registry (VTKBase vocabulary), cell/point iterators,
-# and conversion to/from plain Julia mesh descriptions (VTKBase MeshCell),
-# which interop directly with WriteVTK/ReadVTK.
+# cells.jl — VTKBase cell vocabulary, cell access, validation, and mutation.
 
 using VTKBase: MeshCell, VTKBase, VTKCellTypes
 
@@ -51,78 +49,76 @@ Lazily iterate over the cells of `grid` as `MeshCell`s.
 """
 eachcell(grid) = (cell(grid, i) for i in 1:ncells(grid))
 
-"""
-    eachpoint(grid)
+const VTK_HEXAHEDRON = 12
+const VTK_TETRA = 10
 
-Lazily iterate over point coordinates as `(x, y, z)` tuples.
-"""
-eachpoint(grid) = (point_coordinates(grid, i) for i in 1:npoints(grid))
+# Fixed arities for the standard linear and quadratic cells. Variable-size
+# cells have a minimum arity instead. Other cell families need a dedicated
+# connectivity representation and are rejected rather than passed blindly to
+# vtkUnstructuredGrid::InsertNextCell.
+const VTK_FIXED_CELL_ARITY = Dict{Int, Int}(
+    0 => 0, 1 => 1, 3 => 2, 5 => 3, 8 => 4, 9 => 4,
+    10 => 4, 11 => 8, 12 => 8, 13 => 6, 14 => 5, 15 => 10, 16 => 12,
+    21 => 3, 22 => 6, 23 => 8, 24 => 10, 25 => 20, 26 => 15,
+    27 => 13, 28 => 9, 29 => 27, 30 => 6, 31 => 12, 32 => 18,
+    33 => 24, 34 => 7, 35 => 4,
+)
+const VTK_VARIABLE_CELL_MIN_ARITY = Dict{Int, Int}(
+    2 => 1, 4 => 2, 6 => 3, 7 => 3, 36 => 3,
+)
 
-"""
-    coordinates(grid) -> VTKDataArray{T}
-
-Zero-copy typed `3×n` view of the grid's point coordinates (component-fastest,
-i.e. `coordinates(grid)[1, j]` is the x of point j).
-"""
-coordinates(grid) = points_array(points(grid))
-
-"""
-    UnstructuredGrid(points, cells) -> vtkUnstructuredGrid
-
-Construct an unstructured grid from a `3×n` coordinate matrix and a vector of
-VTKBase `MeshCell`s (e.g. from `cells(grid)`), with 1-based connectivity —
-the inverse of `cells`/`coordinates`.
-"""
-function UnstructuredGrid(
-        pts::AbstractMatrix{<:Real},
-        cl::AbstractVector{<:MeshCell};
-        storage::Symbol = :copy
-    )
-    size(pts, 1) == 3 || throw(
-        ArgumentError(
-            "points must be a 3×n coordinate matrix, got $(size(pts, 1))×$(size(pts, 2))"
+function _validate_cell(celltype::Int, ids, np::Integer)
+    if haskey(VTK_FIXED_CELL_ARITY, celltype)
+        expected = VTK_FIXED_CELL_ARITY[celltype]
+        length(ids) == expected || throw(
+            ArgumentError(
+                "VTK cell type $celltype requires $expected point ids, got $(length(ids))"
+            )
         )
+    elseif haskey(VTK_VARIABLE_CELL_MIN_ARITY, celltype)
+        minimum = VTK_VARIABLE_CELL_MIN_ARITY[celltype]
+        length(ids) >= minimum || throw(
+            ArgumentError(
+                "VTK cell type $celltype requires at least $minimum point ids, got $(length(ids))"
+            )
+        )
+    else
+        throw(ArgumentError("unsupported VTK cell type $celltype"))
+    end
+    all(id -> id isa Integer, ids) ||
+        throw(ArgumentError("cell point ids must be integers"))
+    for id in ids
+        0 <= id < np || throw(
+            ArgumentError(
+                "cell point id $id is outside the valid 0-based range 0:$(np - 1)"
+            )
+        )
+    end
+    return nothing
+end
+
+"""
+    insert_cell!(grid, celltype, point_ids)
+
+Insert a cell of `celltype` (e.g. `VTK_HEXAHEDRON`) referencing 0-based
+integer `point_ids`. Connectivity and cell arity are validated before VTK is
+called.
+"""
+function insert_cell!(
+        grid::VTKSmartPointer{<:vtkUnstructuredGrid},
+        celltype::Integer, point_ids
     )
-    grid = UnstructuredGrid()
-    set_points!(grid, pts; storage = storage)
-    types, offsets, connectivity = _normalise_meshcells(cl, size(pts, 2))
-    allocate!(grid, length(types))
-    SetUnstructuredGridCells(
-        grid,
-        CxxWrap.StdLib.StdVector(types),
-        CxxWrap.StdLib.StdVector(offsets),
-        CxxWrap.StdLib.StdVector(connectivity),
-    )
+    ids = collect(point_ids)
+    _validate_cell(Int(celltype), ids, npoints(grid))
+    native_ids = CxxWrap.StdLib.StdVector(Int64.(ids))
+    InsertNextCell(grid, celltype, native_ids)
     return grid
 end
 
-# PolyData constructor
-
-function PolyData(
-        values::AbstractMatrix{<:Real};
-        verts = (), lines = (), polys = (), strips = (),
-        storage::Symbol = :copy
-    )
-    pd = PolyData_new()
-    set_points!(pd, values; storage = storage)
-    np = size(values, 2)
-
-    for (input, minimum, label, setter) in (
-            (verts, 1, "vertex", SetVerts),
-            (lines, 2, "line", SetLines),
-            (polys, 3, "polygon", SetPolys),
-            (strips, 3, "triangle strip", SetStrips),
-        )
-        offsets, connectivity = _normalise_polycells(input, np, minimum, label)
-        cells = MakeCellArray(
-            CxxWrap.StdLib.StdVector(offsets),
-            CxxWrap.StdLib.StdVector(connectivity),
-        )
-        setter(pd, cells)
-    end
-
-    BuildCells(pd)
-    return pd
+function allocate!(grid::VTKSmartPointer{<:vtkUnstructuredGrid}, n::Integer)
+    n >= 0 || throw(ArgumentError("cell allocation must be nonnegative, got $n"))
+    Allocate(grid, n)
+    return grid
 end
 
 # Helpers for bulk insertion of cells
@@ -176,7 +172,6 @@ function _normalise_polycells(input, np::Integer, minimum::Integer, label)
     end
     return offsets, connectivity
 end
-
 
 # Accept VTKCellType directly in insert_cell! (uses the VTKBase vocabulary).
 insert_cell!(grid, celltype::VTKCellTypes.VTKCellType, point_ids) =

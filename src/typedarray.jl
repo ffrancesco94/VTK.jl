@@ -102,6 +102,25 @@ VTKDataArray(obj::CxxWrap.CxxWrapCore.SmartPointer) =
     VTKDataArray{scalar_type(_as_dataarray_sp(obj))}(obj)
 
 """
+    raw_data(da) -> AbstractVector
+
+Zero-copy flat view of the array storage (component-fastest, length
+`ncomponents * ntuples`). The element type matches the array's storage type.
+The view is derived from an owning `VTKDataArray` wrapper, so the underlying
+storage stays alive as long as the view does — the owner may be dropped.
+"""
+raw_data(da::CxxWrap.CxxWrapCore.SmartPointer) = vec(VTKDataArray(da))
+
+"""
+    data(da) -> VTKDataArray{T}
+
+Owning, typed, zero-copy `(ncomponents, ntuples)` view of the array storage.
+Holds the underlying smart pointer, so it (and views derived from it, e.g.
+`vec`) stay valid after the original handle is dropped.
+"""
+data(da::CxxWrap.CxxWrapCore.SmartPointer) = VTKDataArray(da)
+
+"""
     refresh!(a::VTKDataArray)
 
 Rebuild the cached zero-copy view from the underlying VTK array and record
@@ -168,9 +187,26 @@ function Base.length(a::VTKDataArray)
     return length(a.view)
 end
 
+function array_range(
+        array::VTKDataArray;
+        component::Integer = -1,
+        finite::Bool = false
+    )
+    -1 <= component < ncomponents(array) || throw(BoundsError(0:(ncomponents(array) - 1), component))
+
+    return Tuple(
+        collect(
+            GetArrayRangeValues(
+                array.obj,
+                component,
+                finite
+            )
+        )
+    )
+end
+
 # The typed wrapper is accepted anywhere the underlying smart pointer is.
 _cp(::Type{T}, a::VTKDataArray) where {T} = _cp(T, a.obj)
-add_array!(fd, a::VTKDataArray) = add_array!(fd, a.obj)
 
 function Base.Array(a::VTKDataArray{T}) where {T}
     _sync!(a)
@@ -230,4 +266,14 @@ function data_array(values::AbstractArray{T}) where {T}
     resize!(result, nt)
     copyto!(result.view, values)
     return result
+end
+
+# Every point-set constructor needs the same shape checks, copy behaviour, etc.
+# Keep the shared storage policy beside the underlying array factories.
+function _array_for_storage(values::AbstractArray, storage::Symbol)
+    storage === :copy && return data_array(values)
+    storage === :adopt && throw(
+        ArgumentError("`storage = :adopt` is not yet implemented")
+    )
+    throw(ArgumentError("`storage` must be :copy or :adopt, got $(repr(storage))"))
 end

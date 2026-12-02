@@ -57,17 +57,26 @@ function __init__()
     return _init_downcast_registry!()
 end
 
-# Include order matters: dataarray.jl defines helpers used by the rest.
-include("dataarray.jl")
+# Include low-level infrastructure first, followed by arrays, data-object
+# abstractions, and finally high-level operations.
+include("common.jl")
 include("generated_methods.jl")
-include("diagnostics.jl")
 include("ownership.jl")
+include("diagnostics.jl")
+include("dataarray.jl")
 include("typedarray.jl")
-include("dataset.jl")
+include("validation.jl")
+include("downcast.jl")
 include("metadata.jl")
+include("points.jl")
 include("cells.jl")
+include("dataset.jl")
+include("multiblock.jl")
+include("fields.jl")
+include("display.jl")
 include("filters.jl")
 include("io.jl")
+include("temporal.jl")
 
 
 # (Hopefully) stable, high-level API
