@@ -53,19 +53,34 @@ driver](wrapit.md) for the complete generation pipeline.
 
 ## The Julian layer
 
-`src/*.jl` turns the raw surface into something pleasant:
+`src/*.jl` turns the raw surface into something pleasant. Files are separated
+by responsibility:
 
 | file | contents |
 |---|---|
-| `dataarray.jl` | untyped array helpers: `raw_data`/`data` zero-copy views, names, resize |
-| `typedarray.jl` | `VTKDataArray{T}`: typed `AbstractMatrix` wrapper with cached view + scalar-type discovery |
-| `dataset.jl` | grid construction, field-data access, XML I/O |
-| `cells.jl` | cell registry/iterators, `MeshCell` converters, `UnstructuredGrid(points, cells)` |
-| `filters.jl` | `update!`, implicit functions, the filter functions |
+| `common.jl` | CxxWrap pointer conversion and the shared smart-pointer alias |
+| `dataarray.jl` | Untyped array cardinality, names, and resizing |
+| `typedarray.jl` | `VTKDataArray{T}`, typed zero-copy views, array factories, storage policy, and array ranges |
+| `validation.jl` | Shared coordinate and dimension validators |
+| `downcast.jl` | Forced typed handles, the downcast registry, and generic hierarchy-aware downcasting |
+| `metadata.jl` | Dataset point/cell counts and geometric metadata |
+| `points.jl` | Point construction, mutation, coordinate access, and iteration |
+| `cells.jl` | VTKBase cell conversion, topology validation, connectivity normalization, and cell insertion |
+| `dataset.jl` | High-level `UnstructuredGrid`, `PolyData`, `ImageData`, `RectilinearGrid`, and `StructuredGrid` constructors |
+| `multiblock.jl` | Multiblock construction and block access |
+| `fields.jl` | Dictionary-like point/cell/field associations and active attributes |
+| `display.jl` | Compact and detailed dataset display methods |
+| `ownership.jl` | Deferred native smart-pointer destruction |
+| `diagnostics.jl` | Diagnostic/exception types and checked algorithm, output, and writer operations |
+| `filters.jl` | Implicit functions, sources, the filter-wrapper macro, and high-level filters |
+| `io.jl` | XML, parallel XML, and legacy file I/O |
+| `temporal.jl` | Temporal readers, timestep access, and temporal iteration |
 
 The package exports **nothing** on purpose: all names are used qualified
 (`VTK.read_vtu`), which avoids collisions with VTKBase/WriteVTK/ReadVTK in
-the same session.
+the same session. The `public` declarations in `src/VTK.jl` identify the
+intended stable high-level API; generated raw bindings remain available but
+are not thereby promoted to that API.
 
 ## Generated smart-pointer overloads
 
@@ -92,10 +107,16 @@ This is recorded as design debt §4.2 in `STATUS.md`.
 
 ## Errors
 
-VTK routes its output window into a buffer at module init. Every
-high-level call (`clip`, `slice`, `read_vtu`, …) ends in `update!`, which
-throws with VTK's message if anything was reported — so a failing pipeline
-raises instead of returning half-baked data.
+High-level operations attach scoped `vtkCommand` observers and diagnostic
+collectors to individual algorithms. `update!`, `update_information!`,
+`update_time!`, and `checked_write` convert native failures into `VTKError`
+with algorithm, operation, and optional filename context; warnings are logged
+without failing the operation. `checked_output` separately verifies that an
+owning, non-null output handle can be acquired.
+
+This diagnostics state is operation-local rather than process-global, so
+independent algorithms can execute concurrently. Raw generated `Update` and
+`Write` calls intentionally remain unchecked.
 
 ## Generated sources
 

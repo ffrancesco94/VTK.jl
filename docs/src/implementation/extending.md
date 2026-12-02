@@ -107,7 +107,9 @@ convenience wrapper if we want nicer argument order — optional.
 
 ## Step 4 — Julian layer
 
-Add the friendly function to `src/filters.jl` (or `dataset.jl` for I/O):
+Add the friendly function to the matching high-level file: `src/filters.jl`
+for filters, `src/dataset.jl` for dataset constructors, or `src/io.jl` for
+file readers and writers:
 
 ```julia
 """
@@ -132,7 +134,7 @@ Idioms you will reuse constantly:
   concrete type. The generic `downcast(obj)` dispatches on `GetClassName()`
   through `DOWNCAST_REGISTRY`, which is built automatically at module load
   from the registered types + their `downcast_foo` shim bindings — add your
-  type to `DOWNCAST_SOURCES` in `src/dataset.jl` only if it is a new kind of
+  type to `DOWNCAST_SOURCES` in `src/downcast.jl` only if it is a new kind of
   grid (the existing entries cover all current ones).
 
 ## Step 5 — test
@@ -148,23 +150,14 @@ Add a testset to `test/filters.jl` (or a new file + `include` in
 Then:
 
 ```sh
-rm -rf ~/.julia/compiled/v1.12/VTK   # precompile cache ignores VTKJL_LIB!
+rm -rf ~/.julia/compiled/v1.*/VTK   # precompile cache ignores VTKJL_LIB!
 julia --project=test test/runtests.jl
 ```
 
-Expect the full suite green (count grows by your new tests). Also verify the
-hand-written fallback still builds and passes — it lags the merged lib, so
-new generated-only tests must self-skip:
-
-```text
-@testset "my new feature" begin
-    if !isdefined(VTK, :GradientFilter_new)
-        @info "not present (hand-written wrapper) — skipping"
-        return
-    end
-    ...
-end
-```
+Expect the full suite to remain green, with the count increased by your new
+tests. The legacy hand-written CMake wrapper has been removed; the merged
+WrapIt-generated library and shims described above are the only supported
+wrapper build.
 
 ## Troubleshooting
 
@@ -175,7 +168,7 @@ end
 | `added N shim-clash vetoes; REGENERATE` | Normal: the driver found methods both it and the shim emit; it reruns itself. Only investigate if it does not converge. |
 | Julia `MethodError` for a wrapped method | The generated overload was vetoed, the smart-pointer forwarding file is stale, or an argument has the wrong type. Rebuild and grep `JlClasses.cxx` for the exact signature. |
 | Tests pass locally but CI fails | CI builds wrapit from source with a different libclang; check the CLANG_PREFIX notes in `AGENTS.md`. |
-| Wrong library loaded after switching | `rm -rf ~/.julia/compiled/v1.12/VTK` — the precompile cache does not track which `.so` was used. |
+| Wrong library loaded after switching | `rm -rf ~/.julia/compiled/v1.*/VTK` — the precompile cache does not track which `.so` was used. |
 
 ## When *not* to extend the shim
 
