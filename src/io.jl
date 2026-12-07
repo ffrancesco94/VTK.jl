@@ -44,6 +44,65 @@ function read_vts(path)
     return StructuredGrid(checked_output(reader; filename = path))
 end
 
+# ---- Common helper for XML writers ----
+
+function _configure_xml_writer!(
+        writer;
+        data_mode::Symbol = :appended,
+        compression::Symbol = :zlib,
+        compression_level::Integer = 5,
+        encoded_appended::Bool = true,
+        header_type::Symbol = :uint32
+    )
+    0 <= compression_level <= 9 || throw(
+        ArgumentError(
+            "Compression level must be between 0 and 9"
+        )
+    )
+    data_mode in (:ascii, :binary, :appended) || throw(
+        ArgumentError(
+            "`data_mode` must be :ascii, :binary or :appended"
+        )
+    )
+    header_type in (:uint32, :uint64) || throw(
+        ArgumentError(
+            "`header_type` must be :uint32 or :uint64"
+        )
+    )
+
+    data_mode === :ascii && SetDataModeToAscii(writer)
+    data_mode === :binary && SetDataModeToBinary(writer)
+    data_mode === :appended && SetDataModeToAppended(writer)
+
+    compression in (:none, :zlib, :lz4, :lzma) || throw(
+        ArgumentError(
+            "Unsupported compression $(repr(compression))"
+        )
+    )
+    compression === :none && SetCompressorTypeToNone(writer)
+    compression === :zlib && SetCompressorTypeToZLib(writer)
+    compression === :lz4 && SetCompressorTypeToLZ4(writer)
+    compression === :lzma && SetCompressorTypeToLZMA(writer)
+
+    SetCompressionLevel(writer, compression_level)
+    SetEncodeAppendedData(writer, encode_appended)
+
+    header_type === :uint32 && SetHeaderTypeToUInt32(writer)
+    header_type === :uint64 && SetHeaderTypeToUInt64(writer)
+
+    return writer
+end
+
+function _write_xml(factory, grid, path; kwargs...)
+    writer = factory()
+    _configure_xml_writer!(writer; kwargs...)
+    SetInputData(writer, grid)
+    SetFileName(writer, String(path))
+    checked_write(writer, path)
+    return path
+end
+
+
 """
     write_vtu(grid, path)
     write_vtp(polydata, path)
