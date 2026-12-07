@@ -451,7 +451,9 @@ surface. Raw factories and methods already exist for much of this work.
       PolyData points + verts/lines/polys/strips; ImageData dimensions/origin/
       spacing/direction; `RectilinearGrid(x, y, z)`; StructuredGrid coordinates
       + dimensions. Add bulk, precision-preserving UnstructuredGrid construction
-      and safe buffer-adoption/copy constructors with explicit ownership.
+      and copy-by-default constructors with explicit ownership (`storage =
+      :copy` only; `:adopt` is rejected and deferred beyond Stage 1, see
+      `stage_1_plan.md` Exercise 5).
 - [ ] Add extension-dispatching read/save and configurable reader/writer
       objects. Expose the raw XML ASCII/binary/appended/compression controls
       uniformly and add a high-level legacy-binary option. Let other packages

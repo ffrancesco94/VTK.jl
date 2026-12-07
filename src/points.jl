@@ -8,7 +8,8 @@ end
 """
     Points(values, storage)
 
-Constructor for `Points` given a `3×n` matrix. Storage can be `copy` or `adopt`.
+Constructor for `Points` given a `3×n` matrix. Only `storage = :copy` is
+supported; `:adopt` is not yet implemented and throws `ArgumentError`.
 """
 function Points(values::AbstractMatrix{T}; storage::Symbol = :copy) where {T <: Real}
     size(values, 1) == 3 || throw(

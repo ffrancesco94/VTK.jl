@@ -38,7 +38,7 @@ documentation. The follow-up plan is in
 |---|:---:|:---:|:---:|:---:|---|
 | Numeric array factories and scalar-type discovery | ✅ | ✅ | ✅ | ✅ | `vtkDataArray` plus concrete numeric factories; `data_array(T, ncomp)` and `VTKDataArray{T}` cover VTK's numeric scalar types. |
 | VTK-memory → Julia zero-copy AOS views | ✅ | ✅ | ✅ | ✅ | `data`, `raw_data`, typed indexing, and GC-retention tests. Wrappers resynchronize after aliased/raw structural changes; old derived views still dangle after reallocation and growth is uninitialized. |
-| Existing Julia-buffer → VTK zero-copy adoption | — | — | — | — | Current zero-copy path is in the VTK-to-Julia direction. Define ownership before adding the reverse direction. |
+| Existing Julia-buffer → VTK zero-copy adoption | — | — | — | — | Zero-copy currently runs only VTK→Julia. Stage 1 constructors copy by default and reject `:adopt`; reverse-direction adoption is deferred beyond Stage 1 until the ownership/lifetime protocol (`stage_1_plan.md` Exercise 5) is implemented and stress-tested. |
 | SOA/variant storage and string arrays | ◐ | — | — | ◐ | The abstract array API exists, but typed views are numeric host-side AOS only; concrete `vtkStringArray`/`vtkVariantArray` support is not wrapped. |
 | Unstructured-grid construction from Julia data | ✅ | ✅ | ✅ | ✅ | `UnstructuredGrid(points, cells)` validates sizes, fixed/variable cell arity, and point bounds. It still inserts point-by-point and converts through `Float64`; a bulk path remains open. |
 | PolyData topology construction | ✅ | — | ◐ | — | Raw factory and verts/lines/polys/strips methods exist. Tests only exercise an empty `PolyData_new()`; no Julia-data topology constructor exists. |

@@ -93,7 +93,8 @@ end
 """
     Rectilineargrid(x, y, z; storage) -> vtkRectilinearGrid 
 
-Builds a vtkRectilinearGrid based on the x, y, z vectors. `storage` is either `:adopt` or `:copy`. 
+Builds a vtkRectilinearGrid based on the x, y, z vectors. Only `storage =
+:copy` is supported; `:adopt` is not yet implemented and throws `ArgumentError`. 
 """
 function RectilinearGrid(x, y, z; storage::Symbol = :copy)
     all(v -> v isa AbstractVector{<:Real}, (x, y, z)) ||
@@ -109,7 +110,9 @@ end
 """
     StructuredGrid(values, dims; storage) -> vtkStructuredGrid 
 
-Create a vtkStructuredGrid given the matrix of points and the dimensions. `storage` is either `:adopt` or `:copy`. 
+Create a vtkStructuredGrid given the matrix of points and the dimensions. Only
+`storage = :copy` is supported; `:adopt` is not yet implemented and throws
+`ArgumentError`. 
 """
 function StructuredGrid(
         values::AbstractMatrix{<:Real},
