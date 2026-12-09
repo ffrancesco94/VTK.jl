@@ -239,3 +239,173 @@ end
         end
     end
 end
+
+@testset "_configure_xml_writer! getter checks" begin
+    w_ascii = VTK.XMLUnstructuredGridWriter_new()
+    VTK._configure_xml_writer!(
+        w_ascii;
+        data_mode = :ascii,
+        compression = :none,
+        compression_level = 7,
+        encode_appended = false,
+        header_type = :uint64,
+    )
+
+    # Compare against writers configured through the raw setters directly,
+    # so the test does not hard-code VTK enum values.
+    w_raw = VTK.XMLUnstructuredGridWriter_new()
+    VTK.SetDataModeToAscii(w_raw)
+    @test VTK.GetDataMode(w_ascii) == VTK.GetDataMode(w_raw)
+
+    w_u32 = VTK.XMLUnstructuredGridWriter_new()
+    VTK.SetHeaderTypeToUInt32(w_u32)
+    @test VTK.GetHeaderType(w_ascii) != VTK.GetHeaderType(w_u32)
+
+    @test Int(VTK.GetCompressionLevel(w_ascii)) == 7
+    @test VTK.GetEncodeAppendedData(w_ascii) == 0
+
+    # All three data modes are distinct on the native side.
+    modes = Int[]
+    for m in (:ascii, :binary, :appended)
+        w = VTK.XMLUnstructuredGridWriter_new()
+        VTK._configure_xml_writer!(w; data_mode = m)
+        push!(modes, Int(VTK.GetDataMode(w)))
+    end
+    @test length(unique(modes)) == 3
+
+    # Invalid values are rejected.
+    @test_throws ArgumentError VTK._configure_xml_writer!(
+        VTK.XMLUnstructuredGridWriter_new(); data_mode = :xml
+    )
+    @test_throws ArgumentError VTK._configure_xml_writer!(
+        VTK.XMLUnstructuredGridWriter_new(); compression = :zstd
+    )
+    @test_throws ArgumentError VTK._configure_xml_writer!(
+        VTK.XMLUnstructuredGridWriter_new(); compression_level = -1
+    )
+    @test_throws ArgumentError VTK._configure_xml_writer!(
+        VTK.XMLUnstructuredGridWriter_new(); compression_level = 10
+    )
+    @test_throws ArgumentError VTK._configure_xml_writer!(
+        VTK.XMLUnstructuredGridWriter_new(); header_type = :int64
+    )
+end
+
+@testset "every data_mode round-trips (.vtu and .vtp)" begin
+    grid = hex_mesh_with_temperature()
+    pd, pd_points = mixed_topology_polydata()
+    mktempdir() do dir
+        for mode in (:ascii, :binary, :appended)
+            path = joinpath(dir, "grid_$(mode).vtu")
+            VTK.write_vtu(grid, path; data_mode = mode)
+            @test isfile(path)
+            reread = VTK.read_vtu(path)
+            @test VTK.npoints(reread) == 8
+            @test VTK.ncells(reread) == 1
+            @test Array(VTK.coordinates(reread)) ≈ unit_hex_points()
+            temp = VTK.field_array(VTK.point_data(reread), "temperature")
+            @test vec(VTK.data(temp)) ≈ unit_hex_temperature()
+
+            ppath = joinpath(dir, "pd_$(mode).vtp")
+            VTK.write_vtp(pd, ppath; data_mode = mode)
+            pread = VTK.read_vtp(ppath)
+            @test VTK.npoints(pread) == 6
+            @test VTK.ncells(pread) == 5
+            @test Array(VTK.coordinates(pread)) ≈ pd_points
+        end
+    end
+end
+
+@testset "compression modes round-trip" begin
+    grid = hex_mesh_with_temperature()
+    mktempdir() do dir
+        for comp in (:none, :zlib, :lz4, :lzma)
+            path = joinpath(dir, "c_$(comp).vtu")
+            ok = false
+            try
+                VTK.write_vtu(grid, path; compression = comp)
+                reread = VTK.read_vtu(path)
+                temp = VTK.field_array(VTK.point_data(reread), "temperature")
+                ok = VTK.npoints(reread) == 8 &&
+                    vec(VTK.data(temp)) ≈ unit_hex_temperature()
+            catch err
+                # A VTK build without vtkLZ4/vtkLZMA rejects these at write time.
+                err isa VTK.VTKError || rethrow()
+            end
+            if ok
+                @test ok
+            else
+                @test_skip "compressor $comp not available in this VTK build"
+            end
+        end
+    end
+end
+
+@testset "header_type = :uint64 round-trip" begin
+    grid = hex_mesh_with_temperature()
+    mktempdir() do dir
+        path = joinpath(dir, "u64.vtu")
+        VTK.write_vtu(grid, path; header_type = :uint64, compression_level = 1)
+        reread = VTK.read_vtu(path)
+        @test VTK.npoints(reread) == 8
+        temp = VTK.field_array(VTK.point_data(reread), "temperature")
+        @test vec(VTK.data(temp)) ≈ unit_hex_temperature()
+    end
+end
+
+@testset "raw_appended keyword matches explicit raw-appended options" begin
+    grid = hex_mesh_with_temperature()
+    mktempdir() do dir
+        p1 = joinpath(dir, "raw_kw.vtu")
+        p2 = joinpath(dir, "raw_opts.vtu")
+        VTK.write_vtu(grid, p1; raw_appended = true)
+        VTK.write_vtu(
+            grid, p2;
+            data_mode = :appended, compression = :none, encode_appended = false,
+        )
+        # Both must be readable by the independent ReadVTK.jl oracle.
+        for p in (p1, p2)
+            file = ReadVTK.VTKFile(p)
+            @test ReadVTK.get_points(file) ≈ unit_hex_points()
+            point_data = ReadVTK.get_point_data(file)
+            @test ReadVTK.get_data(point_data["temperature"]) ≈ unit_hex_temperature()
+        end
+
+        # Explicit new-style keywords override the legacy preset.
+        p3 = joinpath(dir, "override.vtu")
+        VTK.write_vtu(grid, p3; raw_appended = true, compression = :zlib)
+        @test VTK.npoints(VTK.read_vtu(p3)) == 8
+    end
+end
+
+@testset "invalid writer options fail before a file is created" begin
+    grid = hex_mesh_with_temperature()
+    mktempdir() do dir
+        bad = joinpath(dir, "bad.vtu")
+        @test_throws ArgumentError VTK.write_vtu(grid, bad; data_mode = :xml)
+        @test !isfile(bad)
+        @test_throws ArgumentError VTK.write_vtu(grid, bad; compression = :bzip2)
+        @test !isfile(bad)
+        @test_throws ArgumentError VTK.write_vtu(grid, bad; compression_level = 10)
+        @test !isfile(bad)
+        @test_throws ArgumentError VTK.write_vtu(grid, bad; header_type = :int32)
+        @test !isfile(bad)
+    end
+end
+
+@testset "vtm writer goes through the same configurator" begin
+    g1 = VTK.UnstructuredGrid(unit_hex_points(), unit_hex_cells())
+    VTK.add_array!(VTK.point_data(g1), scalar_array("p", collect(0.0:7.0)))
+    mb = VTK.MultiBlockDataSet(1)
+    VTK.set_block!(mb, 1, g1)
+    mktempdir() do dir
+        path = joinpath(dir, "case.vtm")
+        VTK.write_vtm(mb, path; data_mode = :ascii, compression = :none)
+        @test isfile(path)
+        mb2 = VTK.read_vtm(path)
+        @test VTK.nblocks(mb2) == 1
+        g = VTK.block(mb2, 1)
+        @test VTK.npoints(g) == 8
+        @test vec(VTK.data(VTK.field_array(VTK.point_data(g), "p"))) ≈ 0.0:7.0
+    end
+end

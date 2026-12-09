@@ -51,7 +51,7 @@ function _configure_xml_writer!(
         data_mode::Symbol = :appended,
         compression::Symbol = :zlib,
         compression_level::Integer = 5,
-        encoded_appended::Bool = true,
+        encode_appended::Bool = true,
         header_type::Symbol = :uint32
     )
     0 <= compression_level <= 9 || throw(
@@ -104,59 +104,28 @@ end
 
 
 """
-    write_vtu(grid, path)
     write_vtp(polydata, path)
     write_vti(imagedata, path)
     write_vtr(rectilineargrid, path)
     write_vts(structuredgrid, path)
+    write_vtm(multiblock, path)
+    write_vtu(grid, path; raw_appended)
 """
-function write_vtu(grid, path; raw_appended = false)
-    writer = XMLUnstructuredGridWriter_new()
+write_vtp(polydata, path; kwargs...) = _write_xml(XMLPolyDataWriter_new, polydata, path; kwargs...)
+write_vti(img, path; kwargs...) = _write_xml(XMLImageDataWriter_new, img, path; kwargs...)
+write_vtr(rg, path; kwargs...) = _write_xml(XMLRectilinearGridWriter_new, rg, path; kwargs...)
+write_vts(sg, path; kwargs...) = _write_xml(XMLStructuredGridWriter_new, sg, path; kwargs...)
+write_vtm(mb, path; kwargs...) = _write_xml(XMLMultiBlockDataWriter_new, mb, path; kwargs...)
+function write_vtu(grid, path; raw_appended::Bool = false, kwargs...)
     if raw_appended
-        SetRawAppendedData(writer)
-    else
-        EnableCompression(writer)
+        preset = (;
+                  data_mode = :appended,
+                  compression = :none,
+                  encode_appended = false
+                 )
+        kwargs = merge(preset, values(kwargs))
     end
-    SetInputData(writer, grid)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
-end
-
-function write_vtp(pd, path)
-    writer = XMLPolyDataWriter_new()
-    EnableCompression(writer)
-    SetInputData(writer, pd)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
-end
-
-function write_vti(img, path)
-    writer = XMLImageDataWriter_new()
-    EnableCompression(writer)
-    SetInputData(writer, img)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
-end
-
-function write_vtr(rg, path)
-    writer = XMLRectilinearGridWriter_new()
-    EnableCompression(writer)
-    SetInputData(writer, rg)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
-end
-
-function write_vts(sg, path)
-    writer = XMLStructuredGridWriter_new()
-    EnableCompression(writer)
-    SetInputData(writer, sg)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
+    return _write_xml(XMLUnstructuredGridWriter_new, grid, path; kwargs...)
 end
 
 """
@@ -213,24 +182,16 @@ end
 Write any dataset to a legacy VTK file (`.vtk`). The format is chosen
 automatically based on the concrete type of `grid`.
 """
-function write_legacy_vtk(grid, path)
+function write_legacy_vtk(grid, path; binary::Bool = false)
     writer = GenericDataObjectWriter_new()
+    if binary
+        SetFileTypeToBinary(writer)
+    else
+        SetFileTypeToASCII(writer)
+    end
     SetInputData(writer, grid)
     SetFileName(writer, String(path))
     checked_write(writer, path)
     return path
 end
 
-"""
-    write_vtm(mb, path)
-
-Write a multiblock dataset (`.vtm` + its block files).
-"""
-function write_vtm(mb, path)
-    writer = XMLMultiBlockDataWriter_new()
-    EnableCompression(writer)
-    SetInputData(writer, mb)
-    SetFileName(writer, String(path))
-    checked_write(writer, path)
-    return path
-end
