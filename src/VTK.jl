@@ -73,10 +73,10 @@ include("cells.jl")
 include("dataset.jl")
 include("multiblock.jl")
 include("fields.jl")
-include("display.jl")
 include("filters.jl")
 include("io.jl")
 include("temporal.jl")
+include("display.jl")
 
 
 # (Hopefully) stable, high-level API

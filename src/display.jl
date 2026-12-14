@@ -44,3 +44,30 @@ function Base.show(
     end
     return
 end
+
+function _callback_label(f::Function)
+    return string(nameof(f))
+end
+
+function _show_options(io::IO, options::NamedTuple)
+    isempty(options) && return nothing
+    print(io, " with options ")
+    for (i, (k, v)) in enumerate(pairs(options))
+        i > 1 && print(io, ", ")
+        r = repr(v)
+        print(io, k, " = ", length(r) <= 40 ? r : string(first(r, 37), "..."))
+    end
+    return nothing
+end
+
+function Base.show(io::IO, r::Reader)
+    print(io, "Reader(", repr(r.path), ", callback = ", _callback_label(r.callback), ")")
+    _show_options(io, r.options)
+    return nothing
+end
+
+function Base.show(io::IO, w::Writer)
+    print(io, "Writer(", repr(w.path), ", callback = ", _callback_label(w.callback), ")")
+    _show_options(io, w.options)
+    return nothing
+end

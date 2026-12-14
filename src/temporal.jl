@@ -43,10 +43,17 @@ end
 
 Read an EnSight Gold file.
 """
-function EnSightReader(path)
+function EnSightReader(path; read_all_variables::Bool = true, point_arrays = :all, cell_arrays = :all)
     filename = String(path)
     algo = GenericEnSightReader_new()
     SetCaseFileName(algo, filename)
+    update_information!(algo; filename = filename)
+    SetReadAllVariables(algo, read_all_variables ? 1 : 0)
+    if point_arrays !== :all || cell_arrays !== :all
+        read_all_variables && SetReadAllVariables(algo, 0)
+        _apply_array_selection!(algo, point_arrays, GetNumberOfPointArrays, GetPointArrayName, SetPointArrayStatus)
+        _apply_array_selection!(algo, cell_arrays, GetNumberOfCellArrays, GetCellArrayName, SetCellArrayStatus)
+    end
     return VTKTemporalReader(algo; filename = filename)
 end
 
@@ -55,7 +62,7 @@ end
 
 Reads a CGNS file at path `path`.
 """
-function CGNSReader(path)
+function CGNSReader(path; point_arrays = :all, cell_arrays = :all, face_arrays = :all)
     filename = String(path)
     algo = CGNSReader_new()
     SetFileName(algo, filename)
@@ -64,9 +71,18 @@ function CGNSReader(path)
     update_information!(algo; filename = filename)
 
     # Metadata now contains the available arrays
-    EnableAllPointArrays(algo)
-    EnableAllCellArrays(algo)
-    EnableAllFaceArrays(algo)
+    _apply_array_selection!(
+        algo, point_arrays, GetNumberOfPointArrays, GetPointArrayName, SetPointArrayStatus;
+        enable_all = EnableAllPointArrays, disable_all = DisableAllPointArrays
+    )
+    _apply_array_selection!(
+        algo, cell_arrays, GetNumberOfCellArrays, GetCellArrayName, SetCellArrayStatus;
+        enable_all = EnableAllCellArrays, disable_all = DisableAllCellArrays
+    )
+    _apply_array_selection!(
+        algo, face_arrays, GetNumberOfFaceArrays, GetFaceArrayName, SetFaceArrayStatus;
+        enable_all = EnableAllFaceArrays, disable_all = DisableAllFaceArrays
+    )
 
     return VTKTemporalReader(algo, Float64.(GetTimeSteps(algo)), filename)
 end
@@ -152,7 +168,7 @@ end
 
 Read an EnSight Gold file at the prescribed `path`
 """
-read_ensight(path) = _read_current(EnSightReader(path))
+read_ensight(path; kwargs...) = _read_current(EnSightReader(path; kwargs...))
 
 
 """
@@ -160,4 +176,4 @@ read_ensight(path) = _read_current(EnSightReader(path))
 
 Read a CGNS file at the prescribed `path`
 """
-read_cgns(path) = _read_current(CGNSReader(path))
+read_cgns(path; kwargs...) = _read_current(CGNSReader(path; kwargs...))

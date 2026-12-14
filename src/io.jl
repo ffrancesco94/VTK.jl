@@ -1,78 +1,56 @@
 import Base: read
 # ---- XML I/O ----
 
+# Array selection
+function _apply_array_selection!(algo, selection, get_n, get_name, set_status; enable_all = nothing, disable_all = nothing)
+    # XML and EngSight readers have all arrays on as default, CNGS instead needs them enabled manually. This line does that
+    selection === :all && (enable_all === nothing || enable_all(algo); return nothing)
+    n = Int(get_n(algo))
+    names = [String(get_name(algo, i)) for i in 0:(n - 1)]
+    if disable_all === nothing
+        foreach(nm -> set_status(algo, nm, 0), names)
+    else
+        disable_all(algo)
+    end
+    selection === :none && return nothing
+    for wanted in selection
+        nm = String(wanted)
+        nm in names || throw(ArgumentError("Unknown array '$nm'; available $names"))
+        set_status(algo, nm, 1)
+    end
+    return nothing
+end
+
+
+function _read_xml(reader_new, wrap, path; point_arrays = :all, cell_arrays = :all, time_step = nothing)
+    reader = reader_new()
+    SetFileName(reader, String(path))
+    if point_arrays !== :all || cell_arrays !== :all
+        update_information!(reader; filename = path)
+        _apply_array_selection!(reader, point_arrays, GetNumberOfPointArrays, GetPointArrayName, SetPointArrayStatus)
+        _apply_array_selection!(reader, cell_arrays, GetNumberOfCellArrays, GetCellArrayName, SetCellArrayStatus)
+    end
+    time_step === nothing || SetTimeStep(reader, Int(time_step))
+    update!(reader; filename = path)
+    return wrap(checked_output(reader; filename = path))
+end
+
 """
     read_vtu(path) -> vtkUnstructuredGrid
     read_vtp(path) -> vtkPolyData
     read_vti(path) -> vtkImageData
     read_vtr(path) -> vtkRectilinearGrid
     read_vts(path) -> vtkStructuredGrid
-"""
-function read_vtu(path)
-    reader = XMLUnstructuredGridReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return UnstructuredGrid(checked_output(reader; filename = path))
-end
-
-function read_vtp(path)
-    reader = XMLPolyDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return PolyData(checked_output(reader; filename = path))
-end
-
-function read_vti(path)
-    reader = XMLImageDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return ImageData(checked_output(reader; filename = path))
-end
-
-function read_vtr(path)
-    reader = XMLRectilinearGridReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return RectilinearGrid(checked_output(reader; filename = path))
-end
-
-function read_vts(path)
-    reader = XMLStructuredGridReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return StructuredGrid(checked_output(reader; filename = path))
-end
-
-"""
     read_vtm(path) -> vtkMultiBlockDataSet
-
-Read a multiblock XML file (`.vtm`, a container referencing `.vtu`/`.vtp`/
-… blocks). Access blocks with `nblocks`/`block(mb, i)`. Returned blocks own a
-VTK reference and may outlive the multiblock handle; parent and child still
-refer to the same mutable VTK object.
-"""
-function read_vtm(path)
-    reader = XMLMultiBlockDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return MultiBlockDataSet(checked_output(reader; filename = path))
-end
-
-
-# ---- parallel XML readers ----
-
-"""
     read_pvtp(path) -> vtkPolyData
-
-Read a parallel PVTK XML PolyData summary file (`.pvtp`), which references
-per-piece `.vtp` files. Returns the merged poly data.
 """
-function read_pvtp(path)
-    reader = XMLPPolyDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return PolyData(checked_output(reader; filename = path))
-end
+read_vtu(path; kwargs...) = _read_xml(XMLUnstructuredGridReader_new, UnstructuredGrid, path; kwargs...)
+read_vtp(path; kwargs...) = _read_xml(XMLPolyDataReader_new, PolyData, path; kwargs...)
+read_vti(path; kwargs...) = _read_xml(XMLImageDataReader_new, ImageData, path; kwargs...)
+read_vtr(path; kwargs...) = _read_xml(XMLRectilinearGridReader_new, RectilinearGrid, path; kwargs...)
+read_vts(path; kwargs...) = _read_xml(XMLStructuredGridReader_new, StructuredGrid, path; kwargs...)
+read_vtm(path; kwargs...) = _read_xml(XMLMultiBlockDataReader_new, MultiBlockDataSet, path; kwargs...)
+read_pvtp(path; kwargs...) = _read_xml(XMLPPolyDataReader_new, PolyData, path; kwargs...)
 
 # ---- legacy VTK I/O (.vtk format) ----
 
@@ -125,6 +103,38 @@ function _format_handler(path, operation::Symbol)
     callback === nothing && throw(ArgumentError("Format '$ext' does not support $operation"))
     return callback
 end
+
+function Reader(path; kwargs...)
+    return Reader(String(path), _format_handler(path, :read), values(kwargs))
+end
+
+function Writer(path; kwargs...)
+    return Writer(String(path), _format_handler(path, :write), values(kwargs))
+end
+
+read(reader::Reader) = reader.callback(reader.path; reader.options...)
+save(writer::Writer, data) = writer.callback(data, writer.path; writer.options...)
+
+load(path; kwargs...) = read(Reader(path; kwargs...))
+save(data, path; kwargs...) = save(Writer(path; kwargs...), data)
+
+function register_format!(
+        extension::AbstractString;
+        reader = nothing,
+        writer = nothing,
+        replace::Bool = false
+    )
+    reader === nothing && writer === nothing && throw(ArgumentError("Register at least a reader or a writer"))
+    ext = lowercase((startswith(extension, ".")))
+    lock(FORMAT_REGISTRY_LOCK) do
+        if haskey(FORMAT_REGISTRY, ext) && !replace
+            throw(ArgumentError("Format '$ext' is already registered"))
+        end
+        FORMAT_REGISTRY[ext] = FormatHandler(reader, writer)
+    end
+    return ext
+end
+
 
 # ---- Common helper for XML writers ----
 
