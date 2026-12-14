@@ -1,5 +1,4 @@
-# io.jl — XML and legacy VTK file I/O.
-
+import Base: read
 # ---- XML I/O ----
 
 """
@@ -42,6 +41,89 @@ function read_vts(path)
     SetFileName(reader, String(path))
     update!(reader; filename = path)
     return StructuredGrid(checked_output(reader; filename = path))
+end
+
+"""
+    read_vtm(path) -> vtkMultiBlockDataSet
+
+Read a multiblock XML file (`.vtm`, a container referencing `.vtu`/`.vtp`/
+… blocks). Access blocks with `nblocks`/`block(mb, i)`. Returned blocks own a
+VTK reference and may outlive the multiblock handle; parent and child still
+refer to the same mutable VTK object.
+"""
+function read_vtm(path)
+    reader = XMLMultiBlockDataReader_new()
+    SetFileName(reader, String(path))
+    update!(reader; filename = path)
+    return MultiBlockDataSet(checked_output(reader; filename = path))
+end
+
+
+# ---- parallel XML readers ----
+
+"""
+    read_pvtp(path) -> vtkPolyData
+
+Read a parallel PVTK XML PolyData summary file (`.pvtp`), which references
+per-piece `.vtp` files. Returns the merged poly data.
+"""
+function read_pvtp(path)
+    reader = XMLPPolyDataReader_new()
+    SetFileName(reader, String(path))
+    update!(reader; filename = path)
+    return PolyData(checked_output(reader; filename = path))
+end
+
+# ---- legacy VTK I/O (.vtk format) ----
+
+"""
+    read_legacy_vtk(path) -> vtkDataObject (downcast to access)
+
+Read a legacy VTK file (`.vtk`). The output type depends on the dataset
+type stored in the file (unstructured grid, poly data, structured grid,
+rectilinear grid, or image data). Use `downcast` on the result or access
+it through the generic `vtkDataObject` API.
+"""
+function read_legacy_vtk(path)
+    reader = GenericDataObjectReader_new()
+    SetFileName(reader, String(path))
+    update!(reader; filename = path)
+    return downcast(checked_output(reader; filename = path))
+end
+
+# Generic reader
+
+struct FormatHandler
+    reader::Union{Nothing, Function}
+    writer::Union{Nothing, Function}
+end
+
+const FORMAT_REGISTRY = Dict{String, FormatHandler}
+const FORMAT_REGISTRY_LOCK = ReentrantLock()
+
+struct Reader{F, O}
+    path::String
+    callback::F
+    options::O
+end
+
+struct Writer{F, O}
+    path::String
+    callback::F
+    options::O
+end
+
+_extension(path) = lowercase(splitext(String(path))[2])
+
+function _format_handler(path, operation::Symbol)
+    ext = _extension(path)
+    handler = lock(FORMAT_REGISTRY_LOCK) do
+        get(FORMAT_REGISTRY, ext, nothing)
+    end
+    handler === nothing && throw(ArgumentError("No VTK format registered for '$ext'"))
+    callback = operation === :read ? handler.reader : handler.writer
+    callback === nothing && throw(ArgumentError("Format '$ext' does not support $operation"))
+    return callback
 end
 
 # ---- Common helper for XML writers ----
@@ -119,62 +201,15 @@ write_vtm(mb, path; kwargs...) = _write_xml(XMLMultiBlockDataWriter_new, mb, pat
 function write_vtu(grid, path; raw_appended::Bool = false, kwargs...)
     if raw_appended
         preset = (;
-                  data_mode = :appended,
-                  compression = :none,
-                  encode_appended = false
-                 )
+            data_mode = :appended,
+            compression = :none,
+            encode_appended = false,
+        )
         kwargs = merge(preset, values(kwargs))
     end
     return _write_xml(XMLUnstructuredGridWriter_new, grid, path; kwargs...)
 end
 
-"""
-    read_vtm(path) -> vtkMultiBlockDataSet
-
-Read a multiblock XML file (`.vtm`, a container referencing `.vtu`/`.vtp`/
-… blocks). Access blocks with `nblocks`/`block(mb, i)`. Returned blocks own a
-VTK reference and may outlive the multiblock handle; parent and child still
-refer to the same mutable VTK object.
-"""
-function read_vtm(path)
-    reader = XMLMultiBlockDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return MultiBlockDataSet(checked_output(reader; filename = path))
-end
-
-
-# ---- parallel XML readers ----
-
-"""
-    read_pvtp(path) -> vtkPolyData
-
-Read a parallel PVTK XML PolyData summary file (`.pvtp`), which references
-per-piece `.vtp` files. Returns the merged poly data.
-"""
-function read_pvtp(path)
-    reader = XMLPPolyDataReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return PolyData(checked_output(reader; filename = path))
-end
-
-# ---- legacy VTK I/O (.vtk format) ----
-
-"""
-    read_legacy_vtk(path) -> vtkDataObject (downcast to access)
-
-Read a legacy VTK file (`.vtk`). The output type depends on the dataset
-type stored in the file (unstructured grid, poly data, structured grid,
-rectilinear grid, or image data). Use `downcast` on the result or access
-it through the generic `vtkDataObject` API.
-"""
-function read_legacy_vtk(path)
-    reader = GenericDataObjectReader_new()
-    SetFileName(reader, String(path))
-    update!(reader; filename = path)
-    return downcast(checked_output(reader; filename = path))
-end
 
 """
     write_legacy_vtk(grid, path)
@@ -194,4 +229,3 @@ function write_legacy_vtk(grid, path; binary::Bool = false)
     checked_write(writer, path)
     return path
 end
-
