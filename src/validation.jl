@@ -22,3 +22,6 @@ function _dimensions3(value)
     all(x -> x isa Integer && x >= 0, dims) || throw(ArgumentError("Dimensions must be non-negative integers"))
     return Int.(dims)
 end
+
+_positive_finite(x, label) = (x isa Real && isfinite(x) && x > 0) || throw(ArgumentError("$label must be positive and finite, got $(repr(x))")); x
+_nonnegative_finite(x, label) = (x isa Real && isfinite(x) && x >= 0) || throw(ArgumentError("$label must be non-negative and finite, got $(repr(x))")); x

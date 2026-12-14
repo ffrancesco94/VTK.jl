@@ -143,6 +143,30 @@ macro vtk_filter(sig, config)
     return Expr(:function, func_sig, body)
 end
 
+# Convert the VTK associations to symbol: 0 => point, 1 => cell
+function _association_id(association::Symbol)
+    association === :point && return 0
+    association === :cell && return 1
+    throw(ArgumentError("Association must be :point or :cell"))
+end
+
+# Wrap around SetInputArrayToProcess in a more Julian fashion
+function _select_array!(filter, array_name; association::Symbol = :point, component = nothing)
+    association_id = _association_id(association)
+    name = String(array_name)
+    if component === nothing
+        SetInputArrayToProcess(_cp(vtkAlgorithm, filter), 0, 0, 0, association_id, name)
+    else
+        component isa Integer && component >= 0 ||
+            throw(ArgumentError("Component must be a nonnegative zero-basd integer"))
+        SetInputArrayToProcess(_cp(vtkAlgorithm, filter), 0, 0, 0, asssociation_id, name, component)
+    end
+    return filter
+end
+
+_names(value) = value === nothing ? () : (value isa AbstractString || value isa Symbol) ? (value,) : value
+
+
 # ---- filters ----------------------------------------------------------------
 
 """
@@ -218,11 +242,19 @@ select the point-data array by name without changing the input's active scalar.
 """
 @vtk_filter contour(
     grid, values, ContourFilter → vtkPolyData;
-    scalars = nothing
+    scalars = nothing,
+    association = :point,
+    component = nothing,
+    compute_normals = nothing,
+    compute_gradients = nothing,
+    compute_scalars = nothing,
+    generate_triangles = nothing
 ) begin
-    scalars === nothing || SetInputArrayToProcess(
-        _cp(vtkAlgorithm, f), 0, 0, 0, 0, String(scalars)
-    )
+    scalars === nothing || _select_array!(f, scalars; association, component)
+    compute_normals !== nothing && SetComputeNormals(f, compute_normals ? 1 : 0)
+    compute_gradients !== nothing && SetComputeGradients(f, compute_gradients ? 1 : 0)
+    compute_scalars !== nothing && SetComputeScalars(f, compute_scalars ? 1 : 0)
+    generate_triangles !== nothing && SetGenerateTriangles(f, generate_triangles ? 1 : 0)
     for (i, v) in enumerate(values)
         SetContourValue(f, i - 1, v)
     end
