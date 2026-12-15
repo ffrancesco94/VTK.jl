@@ -248,3 +248,146 @@ end
     @test VTK.GetClassName(VTK._cp(VTK.vtkObjectBase, clipped)) == "vtkUnstructuredGrid"
     @test VTK.npoints(clipped) > 0
 end
+
+@testset "shared selection helpers" begin
+    @test VTK._association_id(:point) == 0
+    @test VTK._association_id(:cell) == 1
+    @test_throws ArgumentError VTK._association_id(:face)
+
+    ug = hex_mesh_with_temperature()
+    # component must be a nonnegative 0-based integer
+    @test_throws ArgumentError VTK.contour(ug, [1.5]; scalars = "temperature", component = -1)
+    # association must be :point or :cell
+    @test_throws ArgumentError VTK.threshold(ug; scalars = "temperature", association = :volume)
+end
+
+@testset "calculator option groups" begin
+    ug = hex_mesh_with_temperature()
+
+    # x + 2y + 3z at the 8 corners: (0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)
+    calc = VTK.calculator(
+        ug; expression = "x + 2*y + 3*z", coordinate_variables = :scalar, result = "p"
+    )
+    @test vec(VTK.data(VTK.field_array(VTK.point_data(calc), "p"))) ≈ [0, 1, 3, 2, 3, 4, 6, 5]
+
+    # magnitude of a constant vector (1,2,2) is 3 everywhere
+    VTK.add_array!(VTK.point_data(ug), vector_array("vmag", repeat([1.0, 2.0, 2.0], 1, 8)))
+    m = VTK.calculator(ug; vectors = "vmag", expression = "mag(vmag)", result = "m")
+    @test all(≈(3.0), vec(VTK.data(VTK.field_array(VTK.point_data(m), "m"))))
+
+    # expression is required to be nonempty
+    @test_throws ArgumentError VTK.calculator(ug; expression = "")
+end
+
+@testset "gradient analytic outputs" begin
+    ug = hex_mesh_with_temperature()
+    calc = VTK.calculator(
+        ug; expression = "x + 2*y + 3*z", coordinate_variables = :scalar, result = "p"
+    )
+
+    # grad p = (1, 2, 3) at every point
+    g = VTK.gradient(calc; scalars = "p", result = "grad_p")
+    gd = VTK.data(VTK.field_array(VTK.point_data(g), "grad_p"))
+    @test size(gd) == (3, 8)
+    @test all(≈(1.0), gd[1, :]) && all(≈(2.0), gd[2, :]) && all(≈(3.0), gd[3, :])
+
+    # v = (x, 2y, 3z): divergence = 6, vorticity = 0
+    vlin = [0 1 1 0 0 1 1 0; 0 0 2 2 0 0 2 2; 0 0 0 0 3 3 3 3]
+    VTK.add_array!(VTK.point_data(ug), vector_array("vlin", vlin))
+    g2 = VTK.gradient(
+        ug; scalars = "vlin", compute_gradient = false, compute_divergence = true, compute_vorticity = true,
+        divergence_name = "div", vorticity_name = "vort"
+    )
+    @test all(≈(6.0), vec(VTK.data(VTK.field_array(VTK.point_data(g2), "div"))))
+    @test all(≈(0.0; atol = 1.0e-12), vec(VTK.data(VTK.field_array(VTK.point_data(g2), "vort"))))
+
+    # v = (-y, x, 0) is solid-body rotation: Q-criterion = 1 everywhere
+    xrow = [0 1 1 0 0 1 1 0]; yrow = [0 0 1 1 0 0 1 1]
+    VTK.add_array!(VTK.point_data(ug), vector_array("vrot", [-yrow; xrow; zeros(1, 8)]))
+    g3 = VTK.gradient(
+        ug; scalars = "vrot", compute_gradient = false, compute_qcriterion = true,
+        qcriterion_name = "q"
+    )
+    @test all(≈(1.0), vec(VTK.data(VTK.field_array(VTK.point_data(g3), "q"))))
+
+    # at least one output must be enabled
+    @test_throws ArgumentError VTK.gradient(
+        ug; scalars = "vlin", compute_gradient = false,
+        compute_divergence = false, compute_vorticity = false, compute_qcriterion = false
+    )
+end
+
+@testset "threshold component modes" begin
+    ug = hex_mesh_with_temperature()
+    two = VTK.data_array(Float64, 2)
+    VTK.name!(two, "two")
+    VTK.resize!(two, 8)
+    d = VTK.data(two)
+    d[1, :] .= 0.5     # component 0 inside [0, 1]
+    d[2, :] .= 100.0   # component 1 outside
+    VTK.add_array!(VTK.point_data(ug), two)
+
+    # :any keeps the cell (component 0 qualifies), :all drops it (component 1 fails)
+    @test VTK.ncells(VTK.threshold(ug; scalars = "two", lower = 0.0, upper = 1.0, component_mode = :any)) == 1
+    @test VTK.ncells(VTK.threshold(ug; scalars = "two", lower = 0.0, upper = 1.0, component_mode = :all)) == 0
+    # :selected + component picks one component explicitly (0-based)
+    @test VTK.ncells(VTK.threshold(ug; scalars = "two", lower = 0.0, upper = 1.0, component_mode = :selected, component = 0)) == 1
+    @test VTK.ncells(VTK.threshold(ug; scalars = "two", lower = 0.0, upper = 1.0, component_mode = :selected, component = 1)) == 0
+
+    # cell association works through _association_id(:cell)
+    VTK.add_array!(VTK.cell_data(ug), scalar_array("cellT", [2.0]))
+    @test VTK.ncells(VTK.threshold(ug; scalars = "cellT", association = :cell, lower = 1.0, upper = 3.0)) == 1
+end
+
+@testset "contour and slice options" begin
+    ug = hex_mesh_with_temperature()
+
+    # compute_normals = false must really turn the default off (three-state nothing/true/false)
+    surf_on = VTK.contour(ug, [1.5]; scalars = "temperature")
+    @test VTK.field_array(VTK.point_data(surf_on), "Normals") !== nothing
+    surf_off = VTK.contour(ug, [1.5]; scalars = "temperature", compute_normals = false)
+    @test VTK.field_array(VTK.point_data(surf_off), "Normals") === nothing
+
+    # cutter values give two sections of the unit cube at x = 0.25 and x = 0.75
+    pl = VTK.plane((0.0, 0.0, 0.0), (1.0, 0.0, 0.0))
+    two_sections = VTK.slice(ug, pl; values = [0.25, 0.75])
+    @test VTK.npoints(two_sections) == 8
+end
+
+@testset "stream_tracer integrator and step validation" begin
+    ug = hex_mesh_with_temperature()
+    VTK.add_array!(VTK.point_data(ug), vector_array("velocity", repeat([1.0, 0.0, 0.0], 1, 8)))
+    seeds = VTK.line_source((0.5, 0.5, 0.0), (0.5, 0.5, 1.0); resolution = 10)
+
+    full = VTK.stream_tracer(ug, seeds; vectors = "velocity", max_steps = 1000, initial_step = 0.05)
+    short = VTK.stream_tracer(ug, seeds; vectors = "velocity", max_steps = 2, initial_step = 0.05)
+    @test VTK.npoints(short) < VTK.npoints(full)
+    # still on the same analytic line y = 0.5
+    sc = VTK.data(VTK.points_array(VTK.points(short)))
+    @test all(isapprox.(sc[2, :], 0.5; atol = 1.0e-8))
+
+    # symbols and strings both accepted for integrator
+    @test VTK.npoints(VTK.stream_tracer(ug, seeds; vectors = "velocity", integrator = :rk45)) > 0
+    @test VTK.npoints(VTK.stream_tracer(ug, seeds; vectors = "velocity", integrator = "rk4")) > 0
+    @test_throws ArgumentError VTK.stream_tracer(ug, seeds; vectors = "velocity", integrator = :rk9)
+    @test_throws ArgumentError VTK.stream_tracer(ug, seeds; vectors = "velocity", max_steps = 0)
+    @test_throws ArgumentError VTK.stream_tracer(ug, seeds; vectors = "velocity", max_propagation = -1.0)
+end
+
+@testset "selection never mutates the input's active arrays" begin
+    ug = hex_mesh_with_temperature()
+    VTK.add_array!(VTK.point_data(ug), scalar_array("other", 10 .* unit_hex_temperature()))
+    VTK.add_array!(VTK.point_data(ug), vector_array("velocity", repeat([1.0, 0.0, 0.0], 1, 8)))
+    VTK.activate_point_data!(ug, "other")
+    before = field_snapshot(VTK.point_data(ug))
+    active_before = VTK.name(VTK.GetScalars(VTK.GetPointData(ug)))
+
+    VTK.contour(ug, [1.5]; scalars = "temperature", component = 0)
+    VTK.threshold(ug; scalars = "temperature", component_mode = :any, lower = 0.0, upper = 3.0)
+    VTK.gradient(ug; scalars = "temperature")
+    seeds = VTK.line_source((0.5, 0.5, 0.0), (0.5, 0.5, 1.0); resolution = 2)
+    VTK.stream_tracer(ug, seeds; vectors = "velocity", integrator = :rk2)
+
+    @test VTK.name(VTK.GetScalars(VTK.GetPointData(ug))) == active_before
+    @test field_snapshot(VTK.point_data(ug)) == before
+end

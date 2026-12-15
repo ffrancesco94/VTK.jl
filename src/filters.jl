@@ -159,7 +159,7 @@ function _select_array!(filter, array_name; association::Symbol = :point, compon
     else
         component isa Integer && component >= 0 ||
             throw(ArgumentError("Component must be a nonnegative zero-basd integer"))
-        SetInputArrayToProcess(_cp(vtkAlgorithm, filter), 0, 0, 0, asssociation_id, name, component)
+        SetInputArrayToProcess(_cp(vtkAlgorithm, filter), 0, 0, 0, association_id, name, component)
     end
     return filter
 end
@@ -189,7 +189,17 @@ end
 
 Cross-section of `grid` where the implicit function evaluates to zero.
 """
-@vtk_filter slice(grid, implicitfn, Cutter → vtkPolyData) begin
+@vtk_filter slice(
+    grid, implicitfn, Cutter → vtkPolyData;
+    values = nothing, generate_triangles = nothing, generate_cut_scalars = nothing
+) begin
+    if !isnothing(values)
+        for (i, v) in enumerate(values)
+            SetValue(f, i - 1, v)
+        end
+    end
+    generate_triangles !== nothing && SetGenerateTriangles(f, generate_triangles ? 1 : 0)
+    generate_cut_scalars !== nothing && SetGenerateCutScalars(f, generate_cut_scalars ? 1 : 0)
     SetCutFunction(f, implicitfn)
 end
 
@@ -284,10 +294,27 @@ grid2 = VTK.calculator(grid; scalars="temperature", expression="temperature * 2"
 """
 @vtk_filter calculator(
     grid, ArrayCalculator → pass_through;
-    scalars = nothing, expression = "", result = "result"
+    scalars = nothing, expression = "", result = "result",
+    vectors = nothing, coordinate_variables = nothing,
+    coordinate_results = nothing, ignore_missing = nothing,
+    association = :point
 ) begin
-    SetAttributeType(f, 0)  # POINT data
-    scalars === nothing || AddScalarVariable(f, String(scalars), String(scalars))
+    expression == "" && throw(ArgumentError("`expression` must be non-empty!"))
+    SetAttributeType(f, _association_id(association))
+    for name in _names(scalars)
+        AddScalarVariable(f, String(name), String(name))
+    end
+    for name in _names(vectors)
+        AddVectorVariable(f, String(name), String(name))
+    end
+    if coordinate_variables in (:scalar, :both)
+        AddCoordinateScalarVariable(f, "x", 0)
+        AddCoordinateScalarVariable(f, "y", 1)
+        AddCoordinateScalarVariable(f, "z", 2)
+    end
+    coordinate_variables in (:vector, :both) && AddCoordinateVectorVariable(f, "coords", 0, 1, 2)
+    coordinate_results === nothing || CoordinateResultsOn(f)
+    ignore_missing === nothing || SetIgnoreMissingArrays(f, ignore_missing ? 1 : 0)
     SetFunction(f, String(expression))
     SetResultArrayName(f, String(result))
 end
@@ -308,11 +335,28 @@ grid2 = VTK.gradient(grid; scalars="temperature", result="grad_T")
 """
 @vtk_filter gradient(
     grid, GradientFilter → pass_through;
-    scalars = nothing, result = "Gradients"
+    scalars = nothing, result = "Gradients",
+    association = :point, component = nothing, compute_gradient = true,
+    compute_divergence = nothing, compute_vorticity = nothing, compute_qcriterion = nothing,
+    divergence_name = "Divergence", vorticity_name = "Vorticity",
+    qcriterion_name = "Q-criterion"
 ) begin
     scalars === nothing || SetInputScalars(f, 0, String(scalars))
+    if association !== :point || component !== nothing
+        _select_array!(f, scalars; association, component)
+    end
+    enabled = (compute_gradient, compute_divergence, compute_vorticity, compute_qcriterion) .=== true
+    if !any(enabled)
+        throw(ArgumentError("At least one of compute_gradient, compute_divergence, compute_vorticity and compute_qcriterion has to be true"))
+    end
+    SetComputeGradient(f, compute_gradient ? 1 : 0)
+    compute_divergence !== nothing && SetComputeDivergence(f, compute_divergence ? 1 : 0)
+    compute_vorticity !== nothing && SetComputeVorticity(f, compute_vorticity ? 1 : 0)
+    compute_qcriterion !== nothing && SetComputeQCriterion(f, compute_qcriterion ? 1 : 0)
     SetResultArrayName(f, String(result))
-    SetComputeGradient(f, 1)
+    SetDivergenceArrayName(f, String(divergence_name))
+    SetVorticityArrayName(f, String(vorticity_name))
+    SetQCriterionArrayName(f, String(qcriterion_name))
 end
 
 """
@@ -330,13 +374,24 @@ hot = VTK.threshold(grid; scalars="temperature", lower=1.5, upper=3.0)
 """
 @vtk_filter threshold(
     grid, Threshold → vtkUnstructuredGrid;
-    scalars = nothing, lower = nothing, upper = nothing, invert = false
+    scalars = nothing, lower = nothing, upper = nothing, invert = false,
+    association = :point, component_mode = :selected, component = nothing,
+    continuous = nothing
 ) begin
-    scalars === nothing || SetInputArrayToProcess(
-        _cp(vtkAlgorithm, f), 0, 0, 0, 0, String(scalars)
-    )
+    scalars === nothing || _select_array!(f, scalars; association, component)
+    if component_mode === :selected
+        SetComponentModeToUseSelected(f)
+        component === nothing || SetSelectedComponent(f, component)
+    elseif component_mode === :any
+        SetComponentModeToUseAny(f)
+    elseif component_mode === :all
+        SetComponentModeToUseAll(f)
+    else
+        throw(ArgumentError("`component_mode` has to be one of (:selected, :any, :all)"))
+    end
     lower === nothing || SetLowerThreshold(f, lower)
     upper === nothing || SetUpperThreshold(f, upper)
+    continuous === nothing || SetUseContinuousCellRange(f, continuous ? 1 : 0)
     SetInvert(f, invert)
 end
 
@@ -357,7 +412,11 @@ lines = VTK.stream_tracer(grid, seeds; vectors="velocity")
 """
 @vtk_filter stream_tracer(
     grid, seeds, StreamTracer → vtkPolyData;
-    vectors = nothing, integration_direction = "forward"
+    vectors = nothing, integration_direction = "forward",
+    association = :point, integrator = nothing, initial_step = nothing,
+    minimum_step = nothing, maximum_step = nothing, max_steps = nothing,
+    max_propagation = nothing, max_error = nothing, terminal_speed = nothing,
+    compute_vorticity = nothing, rotation_scale = nothing
 ) begin
     if integration_direction == "forward"
         SetIntegrationDirection(f, 1)
@@ -373,9 +432,46 @@ lines = VTK.stream_tracer(grid, seeds; vectors="velocity")
             )
         )
     end
-    vectors === nothing || SetInputArrayToProcess(
-        _cp(vtkAlgorithm, f), 0, 0, 0, 0, String(vectors)
-    )
+    vectors === nothing || _select_array!(f, vectors; association)
+    if !isnothing(initial_step)
+        SetInitialIntegrationStep(f, _positive_finite(initial_step, "initial_step"))
+    end
+    if !isnothing(minimum_step)
+        SetMinimumIntegrationStep(f, _positive_finite(minimum_step, "minimum_step"))
+    end
+    if !isnothing(maximum_step)
+        SetMaximumIntegrationStep(f, _positive_finite(maximum_step, "maximum_step"))
+    end
+    if !isnothing(max_propagation)
+        SetMaximumPropagation(f, _positive_finite(max_propagation, "max_propagation"))
+    end
+    if !isnothing(max_error)
+        SetMaximumError(f, _nonnegative_finite(max_error, "max_error"))
+    end
+    if !isnothing(terminal_speed)
+        SetTerminalSpeed(f, _nonnegative_finite(terminal_speed, "terminal_speed"))
+    end
+    if !isnothing(max_steps)
+        (max_steps isa Integer && max_steps > 0) ? SetMaximumNumberOfSteps(f, max_steps) : throw(
+                ArgumentError(
+                    "max_steps must be a positive integer"
+                )
+            )
+    end
+    compute_vorticity !== nothing && SetComputeVorticity(f, compute_vorticity ? 1 : 0)
+    rotation_scale !== nothing && SetRotationScale(f, Float64(rotation_scale))
+    if integrator !== nothing
+        int = _as_symbol(integrator)
+        if int === :rk2
+            SetIntegratorTypeToRungeKutta2(f)
+        elseif int === :rk4
+            SetIntegratorTypeToRungeKutta4(f)
+        elseif int === :rk45
+            SetIntegratorTypeToRungeKutta45(f)
+        else
+            throw(ArgumentError("Integrator must be rk2, rk4 or rk45 (as string or symbol), got $(repr(integrator))"))
+        end
+    end
     SetSourceData(f, seeds)
 end
 
@@ -389,9 +485,7 @@ be a VTK algorithm, not the `PolyData` returned by `line_source`.
     grid, seed_source, ParticleTracer → vtkPolyData;
     vectors = nothing
 ) begin
-    vectors === nothing || SetInputArrayToProcess(
-        _cp(vtkAlgorithm, f), 0, 0, 0, 0, String(vectors)
-    )
+    vectors === nothing || _select_array!(f, vectors)
     AddSourceConnection(_cp(vtkParticleTracerBase, f), GetOutputPort(seed_source))
 end
 
