@@ -7,3 +7,7 @@ enabled = true                    # default, but be explicit
 
 [diagnostic]
 all_files = true                  # default: analyze every file in the workspace
+
+[live_analysis]
+enabled = true
+delay = 300

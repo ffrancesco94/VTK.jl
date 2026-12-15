@@ -124,7 +124,7 @@ macro vtk_filter(sig, config)
     # Note: config is NOT escaped — it runs inside the function where `f` is defined
     factory_str = string(factory)
     body = quote
-        f = $(Symbol(factory_str, "_new"))()
+        f = $(Symbol(factory_str, "_new"))()::CxxWrap.CxxWrapCore.SmartPointer{$(Symbol("vtk" * factory_str))}
         SetInputData(f, $(pos_args[1]))
         $config
         update!(f)
