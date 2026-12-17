@@ -76,6 +76,7 @@ input = [
   "vtkXMLStructuredGridReader.h",
   "vtkXMLStructuredGridWriter.h",
   # multiblock XML I/O (composite container)
+  "vtkCompositeDataSet.h",
   "vtkMultiBlockDataSet.h",
   "vtkXMLMultiBlockDataReader.h",
   "vtkXMLMultiBlockDataWriter.h",
