@@ -45,6 +45,63 @@ function Base.show(
     return
 end
 
+# Bounded recursive tree for multiblock datasets. The depth limit and line
+# budget keep display cheap for enormous containers.
+const _MULTIBLOCK_TREE_MAX_DEPTH = 5
+const _MULTIBLOCK_TREE_MAX_LINES = 64
+
+function Base.show(io::IO, mb::VTKSmartPointer{<:vtkMultiBlockDataSet})
+    return print(io, "vtkMultiBlockDataSet(blocks=", nblocks(mb), ")")
+end
+
+function _multiblock_leaf_label(child)
+    desc = String(GetClassName(child))
+    if child isa VTKSmartPointer{<:vtkDataSet}
+        desc *= " — $(npoints(child)) points, $(ncells(child)) cells"
+    end
+    return desc
+end
+
+# Returns false when the line budget ran out before all blocks were printed.
+function _show_block_tree!(io, mb, prefix, depth, budget)
+    n = nblocks(mb)
+    for i in 1:n
+        budget[] <= 0 && return false
+        budget[] -= 1
+        child = block(mb, i)
+        name = block_name(mb, i)
+        label = name === nothing ? "#$i" : String(name)
+        last = i == n
+        connector = last ? "└── " : "├── "
+        if child isa VTKSmartPointer{<:vtkMultiBlockDataSet}
+            println(io, prefix, connector, label, "/")
+            child_prefix = prefix * (last ? "    " : "│   ")
+            if depth >= _MULTIBLOCK_TREE_MAX_DEPTH
+                budget[] -= 1
+                println(io, child_prefix, "└── … (depth limit $_MULTIBLOCK_TREE_MAX_DEPTH)")
+            else
+                _show_block_tree!(io, child, child_prefix, depth + 1, budget)
+            end
+        else
+            println(io, prefix, connector, label, " :: ", _multiblock_leaf_label(child))
+        end
+    end
+    return budget[] > 0
+end
+
+function Base.show(
+        io::IO,
+        ::MIME"text/plain",
+        mb::VTKSmartPointer{<:vtkMultiBlockDataSet},
+    )
+    n = nblocks(mb)
+    println(io, "vtkMultiBlockDataSet with $n ", n == 1 ? "block" : "blocks", ":")
+    budget = Ref(_MULTIBLOCK_TREE_MAX_LINES)
+    complete = _show_block_tree!(io, mb, "", 1, budget)
+    complete || println(io, "… (output truncated)")
+    return
+end
+
 function _callback_label(f::Function)
     return string(nameof(f))
 end

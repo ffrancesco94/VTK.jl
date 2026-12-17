@@ -18,8 +18,27 @@ workflow changes.
   `src/generated_methods.jl`, smart-pointer overloads that forward to the
   raw-pointer bindings through `_cp`; regenerate it after binding changes.
   The legacy hand-written CMake wrapper was removed 2026-10-29.
-- Test counts: **455/455 serial**, **457/457** with `JULIA_NUM_THREADS=4` and
+- Test counts: **950/950 serial**, **952/952** with `JULIA_NUM_THREADS=4` and
   `--gcthreads=2` (the two extra assertions exercise multithread-only drains).
+  The suite ends with the Stage 1 acceptance gate (`test/acceptance.jl`):
+  public-API-only end-to-end workflows, no user-level `_cp`.
+- Docs: main-page snippets are executable `@example` blocks and
+  `docs/make.jl` runs with `doctest = true` (build locally with
+  `julia --project=docs docs/make.jl`; `VTKJL_LIB` selects the local wrapper,
+  otherwise the published `VTK_julia_jll` is used). `warnonly = true` stays on
+  because some `public` names still lack docstrings. Note the CI split:
+  branch/PR **test** CI builds the wrapper and exports `VTKJL_LIB` (same as
+  local dev), while the **Documenter** workflow uses the published JLL — docs
+  examples that need wrapper features newer than the last release tag (e.g.
+  the `GetBlockName`/`SetBlockName` shim) only pass once the next
+  `VTK_julia_jll` is registered.
+- Multiblock navigation lives in `src/multiblock.jl` (`block` by index/name/
+  mixed path, `eachleaf`, `getindex`/`haskey`/`keys` sugar; two-arg `getindex`
+  never conflicts with CxxWrap's one-arg smart-pointer dereference) and the
+  bounded tree `show` in `src/display.jl`. Built-in format registration for
+  `Reader`/`Writer`/`load`/`save` happens in `_register_builtin_formats!()`
+  called from `src/VTK.jl` after all includes (it needs `read_ensight`/
+  `read_cgns` from `temporal.jl`).
 - WrapIt is built **from source** from upstream `grasph/wrapit` (main), not
   from WrapIt_jll; see `gen/wrapit/wrapit_src.jl`. `VTKJL_WRAPIT_REPO` and
   `VTKJL_WRAPIT_REF` override the source; changing either triggers a rebuild.

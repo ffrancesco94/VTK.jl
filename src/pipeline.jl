@@ -105,7 +105,7 @@ function update!(p::Pipeline)
     update!(p.algorithm)
 
     aborted = GetAbortExecute(p.algorithm) != 0
-    aborted && AbortExeuteOff(p.algorithm)
+    aborted && AbortExecuteOff(p.algorithm)
     aborted && throw(VTKCancelledError("Pipeline update was cancelled"))
 
     return p

@@ -170,6 +170,18 @@ end
             snapshot = VTK.read_timestep(reader, 1)
             VTK.read_timestep(reader, 2)
             @test scalar_values(snapshot, "s") == collect(0.0:7.0)
+            # Recursive traversal of detached snapshots: the reader has
+            # advanced, but collected steps keep their own field values.
+            for (i, step) in enumerate(steps)
+                @test step isa VTK.vtkSmartPointerAllocated{VTK.vtkMultiBlockDataSet}
+                leaves = collect(VTK.eachleaf(step))
+                @test [leaf.indices for leaf in leaves] == [(1,)]
+                @test only(leaves).names == ("hex part",)
+                expected = i == 1 ? collect(0.0:7.0) : collect(10.0:17.0)
+                @test vec(VTK.data(VTK.field_array(VTK.point_data(only(leaves).block), "s"))) == expected
+                @test vec(VTK.data(VTK.field_array(VTK.point_data(VTK.block(step, "hex part")), "s"))) == expected
+                @test VTK.npoints(VTK.block(step, 1)) == 8
+            end
         end
     end
 

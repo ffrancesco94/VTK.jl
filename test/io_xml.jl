@@ -81,7 +81,7 @@ end
     mktempdir() do dir
         path = joinpath(dir, "external.vtu")
         vtk_grid(
-            path[1:end-4],
+            path[1:(end - 4)],
             Matrix(VTK.coordinates(grid)),
             VTK.cells(grid),
         ) do vtk
@@ -104,7 +104,7 @@ end
 # A 2x2x2 image covering the unit cube, origin (0,0,0), spacing (0.5,0.5,0.5).
 function make_vti(dir)
     path = joinpath(dir, "img.vti")
-    vtk_grid(path[1:end-4], 0.0:0.5:1.0, 0.0:0.5:1.0, 0.0:0.5:1.0) do vtk
+    vtk_grid(path[1:(end - 4)], 0.0:0.5:1.0, 0.0:0.5:1.0, 0.0:0.5:1.0) do vtk
         vtk["temperature", VTKPointData()] = collect(0.0:26.0)
     end
     return path
@@ -112,7 +112,7 @@ end
 
 function make_vtr(dir)
     path = joinpath(dir, "rect.vtr")
-    vtk_grid(path[1:end-4], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0]) do vtk
+    vtk_grid(path[1:(end - 4)], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0], [0.0, 0.5, 1.0]) do vtk
         vtk["temperature", VTKPointData()] = collect(0.0:26.0)
     end
     return path
@@ -123,7 +123,7 @@ function make_vts(dir)
     xs = [x for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
     ys = [y for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
     zs = [z for x in 0.0:0.5:1.0, y in 0.0:0.5:1.0, z in 0.0:0.5:1.0]
-    vtk_grid(path[1:end-4], xs, ys, zs) do vtk
+    vtk_grid(path[1:(end - 4)], xs, ys, zs) do vtk
         vtk["temperature", VTKPointData()] = collect(0.0:26.0)
     end
     return path
@@ -407,5 +407,81 @@ end
         g = VTK.block(mb2, 1)
         @test VTK.npoints(g) == 8
         @test vec(VTK.data(VTK.field_array(VTK.point_data(g), "p"))) ≈ 0.0:7.0
+    end
+end
+
+@testset "named and recursive multiblock access" begin
+    g1 = unit_hex_grid()
+    VTK.add_array!(VTK.point_data(g1), scalar_array("p", collect(0.0:7.0)))
+    g2 = unit_hex_grid()
+    VTK.add_array!(VTK.point_data(g2), scalar_array("p", collect(10.0:17.0)))
+
+    inner = VTK.MultiBlockDataSet(1)
+    VTK.set_block!(inner, 1, g2; name = "leaf2")
+    outer = VTK.MultiBlockDataSet(3)
+    VTK.set_block!(outer, 1, g1; name = "leaf1")
+    VTK.set_block!(outer, 2, inner; name = "group")
+    VTK.set_block!(outer, 3, g1)  # unnamed
+
+    # block_name: present, absent, out of bounds
+    @test VTK.block_name(outer, 1) == "leaf1"
+    @test VTK.block_name(outer, 2) == "group"
+    @test VTK.block_name(outer, 3) === nothing
+    @test_throws BoundsError VTK.block_name(outer, 0)
+    @test_throws BoundsError VTK.block_name(outer, 4)
+
+    # one-level named lookup
+    @test VTK.npoints(VTK.block(outer, "leaf1")) == 8
+    @test_throws KeyError VTK.block(outer, "missing")
+    @test_throws BoundsError VTK.block(outer, 0)
+    @test_throws BoundsError VTK.block(outer, 4)
+
+    # duplicate names are ambiguous
+    dup = VTK.MultiBlockDataSet(2)
+    VTK.set_block!(dup, 1, g1; name = "same")
+    VTK.set_block!(dup, 2, g2; name = "same")
+    @test_throws ArgumentError VTK.block(dup, "same")
+
+    # mixed name/index recursive descent
+    @test vec(VTK.data(VTK.field_array(VTK.point_data(VTK.block(outer, "group", "leaf2")), "p"))) ≈ 10.0:17.0
+    @test VTK.npoints(VTK.block(outer, 2, 1)) == 8
+    @test VTK.npoints(VTK.block(outer, "group", 1)) == 8
+    @test_throws ArgumentError VTK.block(outer, "leaf1", 1)  # cannot descend through a leaf
+    @test_throws KeyError VTK.block(outer, "group", "missing")
+    @test_throws BoundsError VTK.block(outer, 9)
+
+    # replacing a child keeps parent/child shared-mutation semantics
+    replacement = unit_hex_grid()
+    VTK.set_block!(outer, 1, replacement; name = "leaf1")
+    @test VTK.npoints(VTK.block(outer, "leaf1")) == 8
+    VTK.add_array!(VTK.point_data(VTK.block(outer, 1)), scalar_array("q", collect(20.0:27.0)))
+    @test haskey(VTK.point_data(replacement), "q")
+
+    # eachleaf: deterministic depth-first order with index and name paths
+    leaves = collect(VTK.eachleaf(outer))
+    @test [leaf.indices for leaf in leaves] == [(1,), (2, 1), (3,)]
+    @test [leaf.names for leaf in leaves] == [("leaf1",), ("group", "leaf2"), (nothing,)]
+    @test isempty(collect(VTK.eachleaf(VTK.MultiBlockDataSet(0))))
+
+    # leaf handles stay valid after the parent is dropped
+    kept = collect(VTK.eachleaf(outer))
+    outer = nothing
+    GC.gc(true)
+    @test VTK.npoints(kept[1].block) == 8
+    @test vec(VTK.data(VTK.field_array(VTK.point_data(kept[2].block), "p"))) ≈ 10.0:17.0
+
+    # names survive a .vtm round trip
+    mb = VTK.MultiBlockDataSet(2)
+    VTK.set_block!(mb, 1, g1; name = "fluid")
+    VTK.set_block!(mb, 2, inner; name = "solid")
+    mktempdir() do dir
+        path = joinpath(dir, "case.vtm")
+        VTK.write_vtm(mb, path; data_mode = :ascii, compression = :none)
+        reread = VTK.read_vtm(path)
+        @test VTK.block_name(reread, 1) == "fluid"
+        @test VTK.block_name(reread, 2) == "solid"
+        @test VTK.block_name(VTK.block(reread, "solid"), 1) == "leaf2"
+        @test VTK.npoints(VTK.block(reread, "fluid")) == 8
+        @test vec(VTK.data(VTK.field_array(VTK.point_data(VTK.block(reread, "solid", "leaf2")), "p"))) ≈ 10.0:17.0
     end
 end

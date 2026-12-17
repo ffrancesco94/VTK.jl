@@ -76,7 +76,7 @@ struct FormatHandler
     writer::Union{Nothing, Function}
 end
 
-const FORMAT_REGISTRY = Dict{String, FormatHandler}
+const FORMAT_REGISTRY = Dict{String, FormatHandler}()
 const FORMAT_REGISTRY_LOCK = ReentrantLock()
 
 struct Reader{F, O}
@@ -125,7 +125,7 @@ function register_format!(
         replace::Bool = false
     )
     reader === nothing && writer === nothing && throw(ArgumentError("Register at least a reader or a writer"))
-    ext = lowercase((startswith(extension, ".")))
+    ext = lowercase(startswith(extension, ".") ? extension : "." * extension)
     lock(FORMAT_REGISTRY_LOCK) do
         if haskey(FORMAT_REGISTRY, ext) && !replace
             throw(ArgumentError("Format '$ext' is already registered"))
@@ -238,4 +238,22 @@ function write_legacy_vtk(grid, path; binary::Bool = false)
     SetFileName(writer, String(path))
     checked_write(writer, path)
     return path
+end
+
+
+# ---- Built-in format registrations -----------------------------------------
+# Registered with replace = true so module reloads re-seed the registry;
+# third-party packages use the public register_format! without replace.
+function _register_builtin_formats!()
+    register_format!(".vtu"; reader = read_vtu, writer = write_vtu, replace = true)
+    register_format!(".vtp"; reader = read_vtp, writer = write_vtp, replace = true)
+    register_format!(".vti"; reader = read_vti, writer = write_vti, replace = true)
+    register_format!(".vtr"; reader = read_vtr, writer = write_vtr, replace = true)
+    register_format!(".vts"; reader = read_vts, writer = write_vts, replace = true)
+    register_format!(".vtm"; reader = read_vtm, writer = write_vtm, replace = true)
+    register_format!(".vtk"; reader = read_legacy_vtk, writer = write_legacy_vtk, replace = true)
+    register_format!(".pvtp"; reader = read_pvtp, replace = true)
+    register_format!(".case"; reader = read_ensight, replace = true)
+    register_format!(".cgns"; reader = read_cgns, replace = true)
+    return nothing
 end

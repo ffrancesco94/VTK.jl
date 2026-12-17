@@ -16,7 +16,7 @@ configuration block; the macro generates the standard wrapper.
 All examples use the unit hex with `T = x+y+z` from the
 [mesh tutorial](mesh.md):
 
-```julia
+```@example filters
 using VTK
 
 function hex_mesh()
@@ -52,7 +52,7 @@ grid = hex_mesh()
 `clip` keeps the region where the implicit function is negative; flip with
 `insideout`:
 
-```julia
+```@example filters
 pl = VTK.plane((1, 0, 0), (1, 1, 1))     # f = x+y+z-1
 
 tetra = VTK.clip(grid, pl; insideout = true)
@@ -69,7 +69,7 @@ and throws if VTK reported any error.
 
 Cross-sections where the function vanishes come back as poly data:
 
-```julia
+```@example filters
 mid = VTK.slice(grid, VTK.plane((0.5, 0, 0), (1, 0, 0)))
 VTK.npoints(mid)        # 4 — the unit square
 ```
@@ -78,7 +78,7 @@ VTK.npoints(mid)        # 4 — the unit square
 
 Isosurfaces of the active scalar; pick the array by name with `scalars=`:
 
-```julia
+```@example filters
 iso = VTK.contour(grid, [1.5]; scalars = "temperature")
 VTK.npoints(iso) > 0    # hex's mid-surface through the x+y+z=1.5 plane
 ```
@@ -87,7 +87,7 @@ VTK.npoints(iso) > 0    # hex's mid-surface through the x+y+z=1.5 plane
 
 ## Cell ↔ point data
 
-```julia
+```@example filters
 # constant per-cell field → point interpolation stays constant
 cd = VTK.data_array(Float64, 1)
 VTK.resize!(cd, 1)
@@ -110,7 +110,7 @@ VTK.field_array(VTK.cell_data(back), "temperature")[1, :]   # 1.5
 
 Evaluate expressions on field data arrays:
 
-```julia
+```@example filters
 grid2 = VTK.calculator(grid; scalars = "temperature",
                        expression = "temperature * 2", result = "T2")
 VTK.field_array(VTK.point_data(grid2), "T2")[1, :]   # [0, 2, 4, 2, 2, 4, 6, 4]
@@ -124,7 +124,7 @@ point-data array named `result`.
 
 Compute the gradient of a scalar field:
 
-```julia
+```@example filters
 grid2 = VTK.gradient(grid; scalars = "temperature", result = "grad_T")
 g = VTK.field_array(VTK.point_data(grid2), "grad_T")
 g[1, :], g[2, :], g[3, :]   # ∂T/∂x, ∂T/∂y, ∂T/∂z (all 1.0 for T=x+y+z)
@@ -134,7 +134,7 @@ g[1, :], g[2, :], g[3, :]   # ∂T/∂x, ∂T/∂y, ∂T/∂z (all 1.0 for T=x+y
 
 Extract cells where the scalar is within a range:
 
-```julia
+```@example filters
 hot = VTK.threshold(grid; scalars = "temperature", lower = 1.5, upper = 3.0)
 VTK.ncells(hot)   # 0 — no cell has all points in [1.5, 3]
 
@@ -148,7 +148,7 @@ Set `invert=true` to extract cells *outside* the range.
 
 Trace streamlines through a vector field:
 
-```julia
+```@example filters
 seeds = VTK.line_source((0.5, 0.5, 0.0), (0.5, 0.5, 1.0); resolution = 10)
 lines = VTK.stream_tracer(grid, seeds; vectors = "velocity")
 ```
@@ -165,7 +165,7 @@ tutorial.
 Generate points along a line, or sample a dataset along a line
 (ParaView's "Plot Over Line"):
 
-```julia
+```@example filters
 # Generate points along a line
 line = VTK.line_source((0.0, 0.0, 0.0), (1.0, 1.0, 1.0); resolution = 50)
 VTK.npoints(line)   # 51 (resolution + 1)
@@ -178,7 +178,7 @@ VTK.field_array(VTK.point_data(profile), "temperature")   # sampled values
 
 ## Extracting surfaces
 
-```julia
+```@example filters
 surf = VTK.extract_surface(grid)     # vtkPolyData with the 8 boundary points
 VTK.npoints(surf)                    # 8
 ```

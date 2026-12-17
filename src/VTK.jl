@@ -79,6 +79,8 @@ include("io.jl")
 include("temporal.jl")
 include("display.jl")
 
+# Built-in format registry entries (needs read_ensight/read_cgns from temporal.jl).
+_register_builtin_formats!()
 
 # (Hopefully) stable, high-level API
 public DataAssociation, VTKDataArray, VTKTemporalReader
@@ -91,7 +93,7 @@ public cell_data, field_array, field_data, point_data, remove_array!, set_array!
 public activate!, activate_cell_data!, activate_point_data!, active_array
 public cell, cell_connectivity, cell_type, cells, coordinates, eachcell, eachpoint
 public bounds, center, dimensions, extent, ncells, npoints
-public array_range, direction, origin, psacing
+public array_range, direction, origin, spacing
 public Reader, Writer, load, read, register_format!, save
 public CGNSReader, EnSightReader, eachstep, read_at, read_timestep, timesteps
 public calculator, clip, contour, gradient, plane, slice, threshold

@@ -34,6 +34,65 @@ function block(mb, name::AbstractString)
     return block(mb, only(matches))
 end
 
+function block(mb, first, rest...)
+    child = first isa Integer ? block(mb, first) : block(mb, String(first))
+    isempty(rest) && return child
+    child isa VTKSmartPointer{<:vtkMultiBlockDataSet} || throw(
+        ArgumentError(
+            "Cannot descend through a non-multiblock child"
+        )
+    )
+    return block(child, rest...)
+end
+
+function _collect_leaves!(out, mb, indices = (), names = ())
+    for i in 1:nblocks(mb)
+        child = block(mb, i)
+        child_name = block_name(mb, i)
+        next_indices = (indices..., i)
+        next_names = (names..., child_name)
+        if child isa VTKSmartPointer{<:vtkMultiBlockDataSet}
+            _collect_leaves!(out, child, next_indices, next_names)
+        else
+            push!(
+                out, (
+                    indices = next_indices,
+                    names = next_names,
+                    block = child,
+                )
+            )
+        end
+    end
+    return out
+end
+
+function eachleaf(mb)
+    entries = _collect_leaves!(NamedTuple[], mb)
+    return (entry for entry in entries)
+end
+
+# Dictionary-like access: `mb[i]`, `mb["name"]`, and `mb["group", 2, "leaf"]`
+# forward to `block`. The one-argument `mb[]` smart-pointer dereference from
+# CxxWrap is unaffected (different arity). Duplicate names are not unique keys,
+# so this is getindex/haskey/keys sugar, not a full AbstractDict.
+Base.getindex(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, i::Integer) = block(mb, i)
+Base.getindex(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, name::AbstractString) = block(mb, name)
+Base.getindex(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, name::Symbol) = block(mb, String(name))
+Base.getindex(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, first, rest...) = block(mb, first, rest...)
+
+Base.haskey(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, i::Integer) = 1 <= i <= nblocks(mb)
+function Base.haskey(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, name::AbstractString)
+    return count(i -> block_name(mb, i) == name, 1:nblocks(mb)) == 1
+end
+Base.haskey(mb::VTKSmartPointer{<:vtkMultiBlockDataSet}, name::Symbol) = haskey(mb, String(name))
+
+function Base.keys(mb::VTKSmartPointer{<:vtkMultiBlockDataSet})
+    return [
+        let name = block_name(mb, i)
+            name === nothing ? i : String(name)
+        end for i in 1:nblocks(mb)
+    ]
+end
 
 """
     set_block!(mb, i, grid)
@@ -45,7 +104,7 @@ container and handle continue to refer to the same mutable object.
 function set_block!(mb, i::Integer, grid; name = nothing)
     1 <= i <= nblocks(mb) || throw(BoundsError(mb, i))
     SetBlockByIndex(mb, i - 1, grid)
-    name == nothing || SetBlockName(mb, i - 1, String(name))
+    name === nothing || SetBlockName(mb, i - 1, String(name))
     return mb
 end
 
@@ -55,7 +114,7 @@ end
 Return the name of block `i` (Julian, so starting from 1).
 """
 function block_name(mb, i::Integer)
-    i <= 1 <= nblocks(mb) || throw(BoundsError(mb, i))
+    1 <= i <= nblocks(mb) || throw(BoundsError(mb, i))
     value = GetBlockName(mb, i - 1)
     return isempty(value) ? nothing : value
 end
