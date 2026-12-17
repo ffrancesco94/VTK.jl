@@ -10,6 +10,7 @@
 // Type registrations and plain method bindings come from WrapIt.
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <jlcxx/jlcxx.hpp>
 #include <jlcxx/smart_pointers.hpp>
@@ -196,6 +197,48 @@ private:
 };
 
 vtkStandardNewMacro(vtkJuliaDiagnosticCollector);
+
+class vtkPipelineProgressObserver : public vtkCommand {
+    public:
+        static vtkPipelineProgressObserver *New();
+
+        void Execute(vtkObject*, unsigned long eventId, void *callData) override {
+            if (eventId != vtkCommand::ProgressEvent || callData == nullptr) {
+                return;
+            }
+            this->Progress.store(*static_cast<double *>(callData), std::memory_order_relaxed);
+            if (this->CancelRequested.load(std::memory_order_relaxed) && this->Algorithm != nullptr) {
+                this->Algorithm->AbortExecuteOn();
+            }
+        }
+
+        void SetAlgorithm(vtkAlgorithm* algorithm) {
+            this->Algorithm = algorithm;
+        }
+
+        double ObservedProgress() const {
+            return this->Progress.load(std::memory_order_relaxed);
+        }
+
+        void RequestCancellation() {
+            this->CancelRequested.store(true, std::memory_order_relaxed);
+            if (this->Algorithm != nullptr) {
+                this->Algorithm->AbortExecuteOn();
+            }
+        }
+
+        void Reset() {
+            this->Progress.store(0.0, std::memory_order_relaxed);
+            this->CancelRequested.store(false, std::memory_order_relaxed);
+        }
+
+    private:
+        vtkAlgorithm *Algorithm = nullptr;
+        std::atomic<double> Progress{0.0};
+        std::atomic<bool> CancelRequested{false};
+};
+
+vtkStandardNewMacro(vtkPipelineProgressObserver);
 
 // Attach for the lifetime of one native call and remove every observer on all
 // exits. Tag-based removal leaves independent/nested observers untouched.
@@ -402,6 +445,12 @@ vtkSmartPointer<vtkCellArray> MakeCellArray(
 } // namespace
 
 namespace jlcxx {
+template <>
+struct SuperType<vtkPipelineProgressObserver> {
+    typedef vtkObjectBase type;
+};
+
+
 void defer_vtk_smart_pointer_deletion(void *pointer,
                                       void (*deleter)(void *)) {
   if (pointer == nullptr) {
@@ -708,6 +757,38 @@ void register_shim_methods(jlcxx::Module &mod) {
           return take_ref(a->GetOutputDataObject(port));
   });
 
+  // ---- persistent pipeline progress/cancellation ---- 
+  mod.add_type<vtkPipelineProgressObserver>(
+          "vtkPipelineProgressObserver", jlcxx::julia_base_type<vtkObjectBase>()
+          );
+  mod.method("PipelineProgressObserver_new", [](vtkAlgorithm *a) {
+        if (a == nullptr) {
+        throw std::runtime_error("PipelineProgressObserver_new: null algorithm");
+        }
+        auto observer = take_ref<vtkPipelineProgressObserver>(
+                vtkPipelineProgressObserver::New());
+        observer->SetAlgorithm(a);
+        a->AddObserver(vtkCommand::ProgressEvent, observer);
+        return observer;
+  });
+  mod.method("GetObservedProgress", [](vtkPipelineProgressObserver *o) {
+          return o->ObservedProgress();
+  });
+  mod.method("RequestPipelineCancellation", [](vtkPipelineProgressObserver *o) {
+          o->RequestCancellation();
+  });
+  mod.method("ResetPipelineProgress", [](vtkPipelineProgressObserver *o) {
+      o->Reset();
+  });
+  mod.method("EmitTestProgress",
+          [](vtkAlgorithm *a, const std::vector<double> &values) {
+          if (a == nullptr) {
+            throw std::runtime_error("EmitTestProgress: null algorithm");
+          }
+          for (double value: values) {
+            a->InvokeEvent(vtkCommand::ProgressEvent, &value);
+          }
+  });
   // ---- XML readers ----
   mod.method("XMLUnstructuredGridReader_new", []() {
     return vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();

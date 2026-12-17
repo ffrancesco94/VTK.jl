@@ -6,7 +6,11 @@ mutable struct Pipeline{A}
     progress_observer::Any
 end
 
-Pipeline(algorithm) = Pipeline(algorithm, Any[], nothing)
+
+function Pipeline(algorithm)
+    observer = PipelineProgressObserver_new(algorithm)
+    return Pipeline(algorithm, Any[], observer)
+end
 pipeline(algorithm) = Pipeline(algorithm)
 
 function _port_number(port::Integer, count::Integer, kind::String)
@@ -77,7 +81,32 @@ end
 
 outputs(p::Pipeline; copy::Bool = false) = map(i -> output(p, i; copy = copy), 1:noutputs(p))
 
+progress(p::Pipeline) = p.progress_observer === nothing ? 0.0 : Float64(GetObservedProgress(p.progress_observer))
+
+function cancel!(p::Pipeline)
+    p.progress_observer === nothing && return p
+    RequestPipelineCancellation(p.progress_observer)
+    return p
+end
+
+struct VTKCancelledError <: Exception
+    message::String
+end
+
+Base.showerror(io::IO, err::VTKCancelledError) = print(io, "VTK pipeline update cancelled: ", err.message)
+
 function update!(p::Pipeline)
+    observer = p.progress_observer
+    if observer !== nothing
+        ResetPipelineProgress(observer)
+        AbortExecuteOff(p.algorithm)
+    end
+
     update!(p.algorithm)
+
+    aborted = GetAbortExecute(p.algorithm) != 0
+    aborted && AbortExeuteOff(p.algorithm)
+    aborted && throw(VTKCancelledError("Pipeline update was cancelled"))
+
     return p
 end

@@ -97,7 +97,7 @@ public CGNSReader, EnSightReader, eachstep, read_at, read_timestep, timesteps
 public calculator, clip, contour, gradient, plane, slice, threshold
 public cell_to_point, extract_surface, point_to_cell
 public line_source, sample_over_line, stream_tracer
-public Pipeline, connect!, noutputs, output, outputs, pipeline, set_input!, update!
+public Pipeline, connect!, noutputs, output, outputs, pipeline, set_input!, update!, VTKCancelledError
 public cancel!, progress
 public block, block_name, eachleaf, nblocks, set_block!
 

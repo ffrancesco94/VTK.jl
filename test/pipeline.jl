@@ -147,3 +147,55 @@ end
     @test clipped isa VTK.vtkSmartPointerAllocated{VTK.vtkUnstructuredGrid}
     @test VTK.ncells(clipped) == 1
 end
+
+@testset "pipeline progress and cancellation" begin
+    ug = hex_mesh_with_temperature()
+    p = VTK.pipeline(VTK.ContourFilter_new())
+    @test p.progress_observer !== nothing          # installed at construction
+    VTK.set_input!(p, ug)
+    VTK._select_array!(p.algorithm, "temperature")
+    VTK.SetContourValue(p.algorithm, 0, 1.5)
+
+    # deterministic progress events: progress(p) observes the latest value
+    @test VTK.progress(p) == 0.0
+    VTK.EmitTestProgress(p.algorithm, VTK.CxxWrap.StdLib.StdVector([0.25, 0.5, 0.75]))
+    @test VTK.progress(p) == 0.75
+
+    # a clean update returns the pipeline and leaves no abort flag
+    @test VTK.update!(p) === p
+    @test VTK.npoints(VTK.output(p)) == 6
+    @test VTK.GetAbortExecute(p.algorithm) == 0
+
+    # cancellation plus a progress event sets the algorithm's abort flag
+    VTK.cancel!(p)
+    VTK.EmitTestProgress(p.algorithm, VTK.CxxWrap.StdLib.StdVector([0.9]))
+    @test VTK.GetAbortExecute(p.algorithm) != 0
+
+    # the next update! resets stale cancellation state and succeeds
+    @test VTK.update!(p) === p
+    @test VTK.GetAbortExecute(p.algorithm) == 0
+    @test VTK.npoints(VTK.output(p)) == 6
+
+    # the cancellation error is distinct from VTKError and prints usefully
+    @test !(VTK.VTKCancelledError("x") isa VTK.VTKError)
+    @test occursin("cancelled", sprint(showerror, VTK.VTKCancelledError("test msg")))
+end
+
+@testset "pipeline observer lifetime under GC" begin
+    for _ in 1:50
+        p = VTK.pipeline(VTK.ContourFilter_new())
+        VTK.EmitTestProgress(p.algorithm, VTK.CxxWrap.StdLib.StdVector([0.5]))
+        @test VTK.progress(p) == 0.5
+    end
+    GC.gc(true)
+    VTK.drain_vtk_deletions(force = true)   # quiescent point, both threading modes
+
+    # a fresh pipeline still works after the churn
+    ug = hex_mesh_with_temperature()
+    p = VTK.pipeline(VTK.ContourFilter_new())
+    VTK.set_input!(p, ug)
+    VTK._select_array!(p.algorithm, "temperature")
+    VTK.SetContourValue(p.algorithm, 0, 1.5)
+    VTK.update!(p)
+    @test VTK.npoints(VTK.output(p)) == 6
+end

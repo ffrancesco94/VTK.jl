@@ -1487,6 +1487,11 @@ if isdefined(@__MODULE__, Symbol("EmitScopedDiagnosticForTesting")) && isdefined
         EmitScopedDiagnosticForTesting(_cp(vtkAlgorithm, a1), a2, a3)
 end
 
+if isdefined(@__MODULE__, Symbol("EmitTestProgress")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    EmitTestProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
+        EmitTestProgress(_cp(vtkAlgorithm, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("EnableAllBases")) && isdefined(@__MODULE__, :vtkCGNSReader)
     EnableAllBases(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}) =
         EnableAllBases(_cp(vtkCGNSReader, a1))
@@ -5132,6 +5137,11 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfVerts")) && isdefined(@__MODULE__, 
         GetNumberOfVerts(_cp(vtkXMLPolyDataReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetObservedProgress")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    GetObservedProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        GetObservedProgress(_cp(vtkPipelineProgressObserver, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetOffset")) && isdefined(@__MODULE__, :vtkPlane)
     GetOffset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPlane}) =
         GetOffset(_cp(vtkPlane, a1))
@@ -8102,6 +8112,11 @@ if isdefined(@__MODULE__, Symbol("PieceInvariantOn")) && isdefined(@__MODULE__, 
         PieceInvariantOn(_cp(vtkCellDataToPointData, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("PipelineProgressObserver_new")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    PipelineProgressObserver_new(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}) =
+        PipelineProgressObserver_new(_cp(vtkAlgorithm, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("PrepareForNewData")) && isdefined(@__MODULE__, :vtkDataObject)
     PrepareForNewData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
         PrepareForNewData(_cp(vtkDataObject, a1))
@@ -8607,6 +8622,11 @@ if isdefined(@__MODULE__, Symbol("ReplaceLinkedCell")) && isdefined(@__MODULE__,
         ReplaceLinkedCell(_cp(vtkPolyData, a1), a2, a3, a4)
 end
 
+if isdefined(@__MODULE__, Symbol("RequestPipelineCancellation")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    RequestPipelineCancellation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        RequestPipelineCancellation(_cp(vtkPipelineProgressObserver, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("Reserve")) && isdefined(@__MODULE__, :vtkIdList)
     Reserve(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a2) =
         Reserve(_cp(vtkIdList, a1), a2)
@@ -8660,6 +8680,11 @@ end
 if isdefined(@__MODULE__, Symbol("ResetInputArraySpecifications")) && isdefined(@__MODULE__, :vtkAlgorithm)
     ResetInputArraySpecifications(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}) =
         ResetInputArraySpecifications(_cp(vtkAlgorithm, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ResetPipelineProgress")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    ResetPipelineProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        ResetPipelineProgress(_cp(vtkPipelineProgressObserver, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("Resize")) && isdefined(@__MODULE__, :vtkAbstractArray)
@@ -12514,6 +12539,9 @@ EmitDiagnostic(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
 EmitScopedDiagnosticForTesting(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
     EmitScopedDiagnosticForTesting(_cp(vtkAlgorithm, a1), a2, a3)
 
+EmitTestProgress(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
+    EmitTestProgress(_cp(vtkAlgorithm, a1), a2)
+
 GetArray(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     GetArray(_cp(vtkFieldData, a1), a2)
 
@@ -12585,6 +12613,9 @@ GetTimeSteps(a1::CxxWrap.CxxWrapCore.SmartPointer) =
 
 HasArray(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     HasArray(_cp(vtkFieldData, a1), a2)
+
+PipelineProgressObserver_new(a1::CxxWrap.CxxWrapCore.SmartPointer) =
+    PipelineProgressObserver_new(_cp(vtkAlgorithm, a1))
 
 ScopedUpdate(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     ScopedUpdate(_cp(vtkAlgorithm, a1))
