@@ -5262,6 +5262,11 @@ if isdefined(@__MODULE__, Symbol("GetOutputInformation")) && isdefined(@__MODULE
         GetOutputInformation(_cp(vtkAlgorithm, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetOutputOwned")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    GetOutputOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
+        GetOutputOwned(_cp(vtkAlgorithm, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetOutputPointsPrecision")) && isdefined(@__MODULE__, :vtkContourFilter)
     GetOutputPointsPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}) =
         GetOutputPointsPrecision(_cp(vtkContourFilter, a1))
@@ -12562,6 +12567,9 @@ GetNumberOfTuples(a1::CxxWrap.CxxWrapCore.SmartPointer) =
 
 GetOutput(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     GetOutput(_cp(vtkAlgorithm, a1))
+
+GetOutputOwned(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
+    GetOutputOwned(_cp(vtkAlgorithm, a1), a2)
 
 GetPointCoordinates(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     GetPointCoordinates(_cp(vtkPointSet, a1), a2)

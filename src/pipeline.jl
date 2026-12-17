@@ -34,13 +34,50 @@ function connect!(
     )
     in_port = _port_number(input_port, GetNumberOfInputPorts(p.algorithm), "input")
     out_port = _port_number(output_port, noutputs(upstream), "output")
-    native_output = GetOutputPort(upstream.algorithm, out_port)
+    native_output = GetOutputPort(_cp(vtkAlgorithm, upstream.algorithm), out_port)
 
     if append
-        AddInputConnection(p.algorithm, in_port, native_output)
+        AddInputConnection(_cp(vtkAlgorithm, p.algorithm), in_port, native_output)
     else
-        SetInputConnection(p.algorithm, in_port, native_output)
+        SetInputConnection(_cp(vtkAlgorithm, p.algorithm), in_port, native_output)
     end
     push!(p.inputs, upstream)
+    return p
+end
+
+set_input!(
+    p::Pipeline,
+    upstream::Pipeline;
+    port::Integer = 1,
+    output_port::Integer = 1,
+    append::Bool = false
+) = connect!(
+    p,
+    upstream;
+    input_port = port,
+    output_port = output_port,
+    append = append
+)
+
+noutputs(p::Pipeline) = Int(GetNumberOfOutputPorts(p.algorithm))
+
+function output(p::Pipeline, port::Integer = 1; copy::Bool = false)
+    native_port = _port_number(port, noutputs(p), "output")
+    _drain_vtk_deletions_if_serial()
+    result = try
+        GetOutputOwned(p.algorithm, native_port)
+    catch exception
+        detail = strip(sprint(showerror, exception))
+        throw(_vtk_output_error(p.algorithm, :GetOutput, nothing, detail))
+    end
+    result === nothing && throw(_vtk_output_error(p.algorithm, :GetOutput, nothing, "null output"))
+    copy && (result = DeepCopyDataObject(result))
+    return downcast(result)
+end
+
+outputs(p::Pipeline; copy::Bool = false) = map(i -> output(p, i; copy = copy), 1:noutputs(p))
+
+function update!(p::Pipeline)
+    update!(p.algorithm)
     return p
 end

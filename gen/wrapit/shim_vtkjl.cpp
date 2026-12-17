@@ -704,6 +704,9 @@ void register_shim_methods(jlcxx::Module &mod) {
   mod.method("GetOutput", [](vtkAlgorithm *a) {
     return take_ref(a->GetOutputDataObject(0));
   });
+  mod.method("GetOutputOwned", [](vtkAlgorithm *a, int port) {
+          return take_ref(a->GetOutputDataObject(port));
+  });
 
   // ---- XML readers ----
   mod.method("XMLUnstructuredGridReader_new", []() {

@@ -113,11 +113,11 @@ macro vtk_filter(sig, config)
     # Determine output constructor
     output_str = string(output)
     output_expr = if output_str == "pass_through" || output_str == "auto"
-        :(downcast(checked_output(f)))
+        :(output(p))
     else
         # Strip vtk prefix for the Julia constructor (e.g. vtkPolyData → PolyData)
         ctor_name = replace(output_str, r"^vtk" => "")
-        :($(Symbol(ctor_name))(checked_output(f)))
+        :($(Symbol(ctor_name))(output(p)))
     end
 
     # Build the function body
@@ -125,9 +125,10 @@ macro vtk_filter(sig, config)
     factory_str = string(factory)
     body = quote
         f = $(Symbol(factory_str, "_new"))()::CxxWrap.CxxWrapCore.SmartPointer{$(Symbol("vtk" * factory_str))}
-        SetInputData(f, $(pos_args[1]))
+        p = Pipeline(f)
+        set_input!(p, $(pos_args[1]))
         $config
-        update!(f)
+        update!(p)
         return $(output_expr)
     end
 
