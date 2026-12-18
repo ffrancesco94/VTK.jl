@@ -31,7 +31,7 @@ const MANIFEST = [
     "build/cxx/shim_auto.cpp" => "src/cpp/shim_auto.cpp",
     "shim_vtkjl.h"            => "src/cpp/shim_vtkjl.h",
     "shim_vtkjl.cpp"          => "src/cpp/shim_vtkjl.cpp",
-    "build/jl/VTKGen.jl"      => "src/jl/VTKGen.jl",
+    "build/jl/src/VTKGen.jl"  => "src/jl/VTKGen.jl",
 ]
 
 const CXXWRAP_URL_DEFAULT = "https://github.com/ffrancesco94/VTK_cxxwrap.git"
@@ -65,12 +65,14 @@ end
 function check_build_products!()
     for dir in (joinpath(BUILD, "cxx"), joinpath(BUILD, "jl"))
         isdir(dir) || error("missing $dir — run `julia --project=. gen/build_wrapper.jl` first")
-        for f in readdir(dir)
-            endswith(f, r"\.(cxx|cpp|h|jl)$") || continue
-            rel = relpath(joinpath(dir, f), DRIVER)
-            any(p -> p.first == rel, MANIFEST) ||
-                error("generated file gen/wrapit/$rel is not in the MANIFEST of " *
-                      "gen/publish_wrapper.jl — add it to the manifest deliberately")
+        for (root, _, files) in walkdir(dir)
+            for f in files
+                endswith(f, r"\.(cxx|cpp|h|jl)$") || continue
+                rel = relpath(joinpath(root, f), DRIVER)
+                any(p -> p.first == rel, MANIFEST) ||
+                    error("generated file gen/wrapit/$rel is not in the MANIFEST of " *
+                          "gen/publish_wrapper.jl — add it to the manifest deliberately")
+            end
         end
     end
     for (src, _) in MANIFEST
