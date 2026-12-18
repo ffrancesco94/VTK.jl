@@ -257,6 +257,11 @@ if isdefined(@__MODULE__, Symbol("AddVectorVariable")) && isdefined(@__MODULE__,
         AddVectorVariable(_cp(vtkArrayCalculator, a1), a2, a3, a4, a5, a6)
 end
 
+if isdefined(@__MODULE__, Symbol("Adjoint")) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Adjoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Adjoint(_cp(vtkMatrix3x3, a1), _cp(vtkMatrix3x3, a2), _cp(vtkMatrix3x3, a3))
+end
+
 if isdefined(@__MODULE__, Symbol("AllScalarsOff")) && isdefined(@__MODULE__, :vtkThreshold)
     AllScalarsOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}) =
         AllScalarsOff(_cp(vtkThreshold, a1))
@@ -275,6 +280,16 @@ end
 if isdefined(@__MODULE__, Symbol("Allocate")) && isdefined(@__MODULE__, :vtkAbstractArray)
     Allocate(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}, a2, a3) =
         Allocate(_cp(vtkAbstractArray, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("Allocate")) && isdefined(@__MODULE__, :vtkCellArray)
+    Allocate(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        Allocate(_cp(vtkCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("Allocate")) && isdefined(@__MODULE__, :vtkCellArray)
+    Allocate(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        Allocate(_cp(vtkCellArray, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("Allocate")) && isdefined(@__MODULE__, :vtkFieldData)
@@ -352,9 +367,19 @@ if isdefined(@__MODULE__, Symbol("AllocateCellGhostArray")) && isdefined(@__MODU
         AllocateCellGhostArray(_cp(vtkDataSet, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("AllocateCopy")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkCellArray)
+    AllocateCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        AllocateCopy(_cp(vtkCellArray, a1), _cp(vtkCellArray, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("AllocateCopy")) && isdefined(@__MODULE__, :vtkPolyData) && isdefined(@__MODULE__, :vtkPolyData)
     AllocateCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
         AllocateCopy(_cp(vtkPolyData, a1), _cp(vtkPolyData, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("AllocateEstimate")) && isdefined(@__MODULE__, :vtkCellArray)
+    AllocateEstimate(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        AllocateEstimate(_cp(vtkCellArray, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("AllocateEstimate")) && isdefined(@__MODULE__, :vtkPolyData)
@@ -370,6 +395,11 @@ end
 if isdefined(@__MODULE__, Symbol("AllocateEstimate")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
     AllocateEstimate(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnstructuredGrid}, a2, a3) =
         AllocateEstimate(_cp(vtkUnstructuredGrid, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("AllocateExact")) && isdefined(@__MODULE__, :vtkCellArray)
+    AllocateExact(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        AllocateExact(_cp(vtkCellArray, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("AllocateExact")) && isdefined(@__MODULE__, :vtkPolyData)
@@ -417,9 +447,49 @@ if isdefined(@__MODULE__, Symbol("AllowInterpolationOn")) && isdefined(@__MODULE
         AllowInterpolationOn(_cp(vtkDataSetSurfaceFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("Append")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkCellArray)
+    Append(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Append(_cp(vtkCellArray, a1), _cp(vtkCellArray, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("Append")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkCellArray)
+    Append(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a3) =
+        Append(_cp(vtkCellArray, a1), _cp(vtkCellArray, a2), a3)
+end
+
+if isdefined(@__MODULE__, Symbol("AppendLegacyFormat")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    AppendLegacyFormat(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}) =
+        AppendLegacyFormat(_cp(vtkCellArray, a1), _cp(vtkIdTypeArray, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("AppendLegacyFormat")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    AppendLegacyFormat(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}, a3) =
+        AppendLegacyFormat(_cp(vtkCellArray, a1), _cp(vtkIdTypeArray, a2), a3)
+end
+
+if isdefined(@__MODULE__, Symbol("BlankCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    BlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        BlankCell(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("BlankCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    BlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        BlankCell(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("BlankCell")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     BlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}, a2) =
         BlankCell(_cp(vtkStructuredGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("BlankPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    BlankPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        BlankPoint(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("BlankPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    BlankPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        BlankPoint(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("BlankPoint")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -557,6 +627,11 @@ if isdefined(@__MODULE__, Symbol("CloseVTKFile")) && isdefined(@__MODULE__, :vtk
         CloseVTKFile(_cp(vtkDataReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("CompositeShallowCopy")) && isdefined(@__MODULE__, :vtkCompositeDataSet) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    CompositeShallowCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        CompositeShallowCopy(_cp(vtkCompositeDataSet, a1), _cp(vtkCompositeDataSet, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("ComputeBounds")) && isdefined(@__MODULE__, :vtkDataSet)
     ComputeBounds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         ComputeBounds(_cp(vtkDataSet, a1))
@@ -580,6 +655,11 @@ end
 if isdefined(@__MODULE__, Symbol("ComputeBounds")) && isdefined(@__MODULE__, :vtkRectilinearGrid)
     ComputeBounds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkRectilinearGrid}) =
         ComputeBounds(_cp(vtkRectilinearGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ComputeCellId")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    ComputeCellId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        ComputeCellId(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("ComputeCellId")) && isdefined(@__MODULE__, :vtkImageData)
@@ -642,6 +722,11 @@ if isdefined(@__MODULE__, Symbol("ComputeNormalsOn")) && isdefined(@__MODULE__, 
         ComputeNormalsOn(_cp(vtkContourFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ComputePointId")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    ComputePointId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        ComputePointId(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("ComputePointId")) && isdefined(@__MODULE__, :vtkImageData)
     ComputePointId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2) =
         ComputePointId(_cp(vtkImageData, a1), a2)
@@ -670,6 +755,11 @@ end
 if isdefined(@__MODULE__, Symbol("ComputeScalarsOn")) && isdefined(@__MODULE__, :vtkContourFilter)
     ComputeScalarsOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}) =
         ComputeScalarsOn(_cp(vtkContourFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ComputeStructuredCoordinates")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    ComputeStructuredCoordinates(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        ComputeStructuredCoordinates(_cp(vtkCartesianGrid, a1), a2, a3, a4)
 end
 
 if isdefined(@__MODULE__, Symbol("ComputeStructuredCoordinates")) && isdefined(@__MODULE__, :vtkImageData)
@@ -710,6 +800,76 @@ end
 if isdefined(@__MODULE__, Symbol("ConvertIntervals")) && isdefined(@__MODULE__, :vtkStreamTracer)
     ConvertIntervals(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStreamTracer}, a2, a3, a4, a5, a6) =
         ConvertIntervals(_cp(vtkStreamTracer, a1), a2, a3, a4, a5, a6)
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertLinesToPointsOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertLinesToPointsOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertLinesToPointsOff(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertLinesToPointsOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertLinesToPointsOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertLinesToPointsOn(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertPolysToLinesOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertPolysToLinesOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertPolysToLinesOff(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertPolysToLinesOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertPolysToLinesOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertPolysToLinesOn(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertStripsToPolysOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertStripsToPolysOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertStripsToPolysOff(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertStripsToPolysOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ConvertStripsToPolysOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ConvertStripsToPolysOn(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertTo32BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertTo32BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertTo32BitStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertTo64BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertTo64BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertTo64BitStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToDefaultStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToDefaultStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertToDefaultStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToFixedSize32BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToFixedSize32BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertToFixedSize32BitStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToFixedSize64BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToFixedSize64BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertToFixedSize64BitStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToFixedSizeDefaultStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToFixedSizeDefaultStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertToFixedSizeDefaultStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToSmallestStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToSmallestStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        ConvertToSmallestStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ConvertToStorageType")) && isdefined(@__MODULE__, :vtkCellArray)
+    ConvertToStorageType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        ConvertToStorageType(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("ConvertTotalInputToPortConnection")) && isdefined(@__MODULE__, :vtkAlgorithm)
@@ -1037,6 +1197,16 @@ if isdefined(@__MODULE__, Symbol("CopyScalarsOn")) && isdefined(@__MODULE__, :vt
         CopyScalarsOn(_cp(vtkDataSetAttributes, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("CopyStructure")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataSet)
+    CopyStructure(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
+        CopyStructure(_cp(vtkCartesianGrid, a1), _cp(vtkDataSet, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("CopyStructure")) && isdefined(@__MODULE__, :vtkCompositeDataSet) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    CopyStructure(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        CopyStructure(_cp(vtkCompositeDataSet, a1), _cp(vtkCompositeDataSet, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("CopyStructure")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkDataSet)
     CopyStructure(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         CopyStructure(_cp(vtkDataSet, a1), _cp(vtkDataSet, a2))
@@ -1142,6 +1312,16 @@ if isdefined(@__MODULE__, Symbol("CopyVectorsOn")) && isdefined(@__MODULE__, :vt
         CopyVectorsOn(_cp(vtkDataSetAttributes, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("CreateDefaultLocator")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    CreateDefaultLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        CreateDefaultLocator(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("CreateDefaultLocator")) && isdefined(@__MODULE__, :vtkCleanPolyData) && isdefined(@__MODULE__, :vtkPolyData)
+    CreateDefaultLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
+        CreateDefaultLocator(_cp(vtkCleanPolyData, a1), _cp(vtkPolyData, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("CreateDefaultLocator")) && isdefined(@__MODULE__, :vtkContourFilter)
     CreateDefaultLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}) =
         CreateDefaultLocator(_cp(vtkContourFilter, a1))
@@ -1217,6 +1397,21 @@ if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkAbst
         DeepCopy(_cp(vtkAbstractArray, a1), _cp(vtkAbstractArray, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkAbstractCellArray) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        DeepCopy(_cp(vtkAbstractCellArray, a1), _cp(vtkAbstractCellArray, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataObject)
+    DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
+        DeepCopy(_cp(vtkCartesianGrid, a1), _cp(vtkDataObject, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        DeepCopy(_cp(vtkCellArray, a1), _cp(vtkAbstractCellArray, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkDataArray) && isdefined(@__MODULE__, :vtkAbstractArray)
     DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         DeepCopy(_cp(vtkDataArray, a1), _cp(vtkAbstractArray, a2))
@@ -1255,6 +1450,16 @@ end
 if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkImageData) && isdefined(@__MODULE__, :vtkDataObject)
     DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
         DeepCopy(_cp(vtkImageData, a1), _cp(vtkDataObject, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2) =
+        DeepCopy(_cp(vtkMatrix3x3, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    DeepCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        DeepCopy(_cp(vtkMatrix3x3, a1), _cp(vtkMatrix3x3, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("DeepCopy")) && isdefined(@__MODULE__, :vtkPlane) && isdefined(@__MODULE__, :vtkPlane)
@@ -1342,6 +1547,11 @@ if isdefined(@__MODULE__, Symbol("DeletePoint")) && isdefined(@__MODULE__, :vtkP
         DeletePoint(_cp(vtkPolyData, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("Determinant")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Determinant(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Determinant(_cp(vtkMatrix3x3, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("DetermineEnSightVersion")) && isdefined(@__MODULE__, :vtkGenericEnSightReader)
     DetermineEnSightVersion(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkGenericEnSightReader}) =
         DetermineEnSightVersion(_cp(vtkGenericEnSightReader, a1))
@@ -1422,6 +1632,11 @@ if isdefined(@__MODULE__, Symbol("EmitScopedDiagnosticForTesting")) && isdefined
         EmitScopedDiagnosticForTesting(_cp(vtkAlgorithm, a1), a2, a3)
 end
 
+if isdefined(@__MODULE__, Symbol("EmitTestProgress")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    EmitTestProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
+        EmitTestProgress(_cp(vtkAlgorithm, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("EnableAllBases")) && isdefined(@__MODULE__, :vtkCGNSReader)
     EnableAllBases(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}) =
         EnableAllBases(_cp(vtkCGNSReader, a1))
@@ -1497,6 +1712,11 @@ if isdefined(@__MODULE__, Symbol("EncodeAppendedDataOn")) && isdefined(@__MODULE
         EncodeAppendedDataOn(_cp(vtkXMLWriterBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("EstimateSize")) && isdefined(@__MODULE__, :vtkCellArray)
+    EstimateSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        EstimateSize(_cp(vtkCellArray, a1), a2, a3)
+end
+
 if isdefined(@__MODULE__, Symbol("EvaluateFunction")) && isdefined(@__MODULE__, :vtkImplicitFunction)
     EvaluateFunction(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImplicitFunction}, a2) =
         EvaluateFunction(_cp(vtkImplicitFunction, a1), a2)
@@ -1530,6 +1750,11 @@ end
 if isdefined(@__MODULE__, Symbol("EvaluateGradient")) && isdefined(@__MODULE__, :vtkPlane)
     EvaluateGradient(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPlane}, a2, a3) =
         EvaluateGradient(_cp(vtkPlane, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("ExportLegacyFormat")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    ExportLegacyFormat(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}) =
+        ExportLegacyFormat(_cp(vtkCellArray, a1), _cp(vtkIdTypeArray, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("ExportToVoidPointer")) && isdefined(@__MODULE__, :vtkAbstractArray)
@@ -1590,6 +1815,11 @@ end
 if isdefined(@__MODULE__, Symbol("FindAndGetCell")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkCell)
     FindAndGetCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCell}, a4, a5, a6, a7, a8) =
         FindAndGetCell(_cp(vtkDataSet, a1), a2, _cp(vtkCell, a3), a4, a5, a6, a7, a8)
+end
+
+if isdefined(@__MODULE__, Symbol("FindCell")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkCell)
+    FindCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCell}, a4, a5, a6, a7, a8) =
+        FindCell(_cp(vtkCartesianGrid, a1), a2, _cp(vtkCell, a3), a4, a5, a6, a7, a8)
 end
 
 if isdefined(@__MODULE__, Symbol("FindCell")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkCell) && isdefined(@__MODULE__, :vtkGenericCell)
@@ -1817,6 +2047,21 @@ if isdefined(@__MODULE__, Symbol("GetAbortOutput")) && isdefined(@__MODULE__, :v
         GetAbortOutput(_cp(vtkAlgorithm, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetAbsoluteTolerance")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetAbsoluteTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetAbsoluteTolerance(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetAbsoluteToleranceMaxValue")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetAbsoluteToleranceMaxValue(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetAbsoluteToleranceMaxValue(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetAbsoluteToleranceMinValue")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetAbsoluteToleranceMinValue(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetAbsoluteToleranceMinValue(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetAbstractArray")) && isdefined(@__MODULE__, :vtkFieldData)
     GetAbstractArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkFieldData}, a2) =
         GetAbstractArray(_cp(vtkFieldData, a1), a2)
@@ -1835,6 +2080,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetActiveTimeDataArrayName")) && isdefined(@__MODULE__, :vtkXMLReader)
     GetActiveTimeDataArrayName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLReader}) =
         GetActiveTimeDataArrayName(_cp(vtkXMLReader, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetActualMemorySize")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetActualMemorySize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        GetActualMemorySize(_cp(vtkCompositeDataSet, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetActualMemorySize")) && isdefined(@__MODULE__, :vtkDataObject)
@@ -1952,6 +2202,11 @@ if isdefined(@__MODULE__, Symbol("GetArrayPointerForExtent")) && isdefined(@__MO
         GetArrayPointerForExtent(_cp(vtkImageData, a1), _cp(vtkDataArray, a2), a3)
 end
 
+if isdefined(@__MODULE__, Symbol("GetArrayRangeValues")) && isdefined(@__MODULE__, :vtkDataArray)
+    GetArrayRangeValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2, a3) =
+        GetArrayRangeValues(_cp(vtkDataArray, a1), a2, a3)
+end
+
 if isdefined(@__MODULE__, Symbol("GetAssemblyTag")) && isdefined(@__MODULE__, :vtkXMLMultiBlockDataReader)
     GetAssemblyTag(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLMultiBlockDataReader}) =
         GetAssemblyTag(_cp(vtkXMLMultiBlockDataReader, a1))
@@ -1960,6 +2215,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetAttribute")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
     GetAttribute(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetAttributes}, a2) =
         GetAttribute(_cp(vtkDataSetAttributes, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetAttributeArrayOwned")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
+    GetAttributeArrayOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetAttributes}, a2) =
+        GetAttributeArrayOwned(_cp(vtkDataSetAttributes, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetAttributeIndices")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
@@ -2042,9 +2302,19 @@ if isdefined(@__MODULE__, Symbol("GetBlockByIndex")) && isdefined(@__MODULE__, :
         GetBlockByIndex(_cp(vtkMultiBlockDataSet, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetBlockName")) && isdefined(@__MODULE__, :vtkMultiBlockDataSet)
+    GetBlockName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMultiBlockDataSet}, a2) =
+        GetBlockName(_cp(vtkMultiBlockDataSet, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetBlockSize")) && isdefined(@__MODULE__, :vtkXMLWriterBase)
     GetBlockSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriterBase}) =
         GetBlockSize(_cp(vtkXMLWriterBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetBounds")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetBounds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        GetBounds(_cp(vtkCompositeDataSet, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetBounds")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -2065,6 +2335,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetBounds")) && isdefined(@__MODULE__, :vtkPoints)
     GetBounds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPoints}, a2) =
         GetBounds(_cp(vtkPoints, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetBoundsValues")) && isdefined(@__MODULE__, :vtkDataSet)
+    GetBoundsValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
+        GetBoundsValues(_cp(vtkDataSet, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetByteOrder")) && isdefined(@__MODULE__, :vtkGenericEnSightReader)
@@ -2105,6 +2380,26 @@ end
 if isdefined(@__MODULE__, Symbol("GetCategoricalData")) && isdefined(@__MODULE__, :vtkProbeFilter)
     GetCategoricalData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         GetCategoricalData(_cp(vtkProbeFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        GetCell(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetCell(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCell(_cp(vtkCellArray, a1), a2, _cp(vtkIdList, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3, a4) =
+        GetCell(_cp(vtkCellArray, a1), a2, a3, a4)
 end
 
 if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -2182,6 +2477,11 @@ if isdefined(@__MODULE__, Symbol("GetCell")) && isdefined(@__MODULE__, :vtkUnstr
         GetCell(_cp(vtkUnstructuredGrid, a1), a2, _cp(vtkGenericCell, a3))
 end
 
+if isdefined(@__MODULE__, Symbol("GetCellArrayConnectivityOwned")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetCellArrayConnectivityOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetCellArrayConnectivityOwned(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetCellArrayName")) && isdefined(@__MODULE__, :vtkCGNSReader)
     GetCellArrayName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}, a2) =
         GetCellArrayName(_cp(vtkCGNSReader, a1), a2)
@@ -2197,6 +2497,11 @@ if isdefined(@__MODULE__, Symbol("GetCellArrayName")) && isdefined(@__MODULE__, 
         GetCellArrayName(_cp(vtkXMLReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetCellArrayOffsetsOwned")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetCellArrayOffsetsOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetCellArrayOffsetsOwned(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetCellArrayStatus")) && isdefined(@__MODULE__, :vtkCGNSReader)
     GetCellArrayStatus(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}, a2) =
         GetCellArrayStatus(_cp(vtkCGNSReader, a1), a2)
@@ -2210,6 +2515,31 @@ end
 if isdefined(@__MODULE__, Symbol("GetCellArrayStatus")) && isdefined(@__MODULE__, :vtkXMLReader)
     GetCellArrayStatus(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLReader}, a2) =
         GetCellArrayStatus(_cp(vtkXMLReader, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellAtId")) && isdefined(@__MODULE__, :vtkAbstractCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellAtId(_cp(vtkAbstractCellArray, a1), a2, _cp(vtkIdList, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellAtId")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    GetCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2, a3, a4) =
+        GetCellAtId(_cp(vtkAbstractCellArray, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellAtId")) && isdefined(@__MODULE__, :vtkAbstractCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2, a3, a4, a5::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellAtId(_cp(vtkAbstractCellArray, a1), a2, a3, a4, _cp(vtkIdList, a5))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellAtId")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellAtId(_cp(vtkCellArray, a1), a2, _cp(vtkIdList, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellAtId")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3, a4, a5::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellAtId(_cp(vtkCellArray, a1), a2, a3, a4, _cp(vtkIdList, a5))
 end
 
 if isdefined(@__MODULE__, Symbol("GetCellBounds")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -2245,6 +2575,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetCellData")) && isdefined(@__MODULE__, :vtkDataSet)
     GetCellData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         GetCellData(_cp(vtkDataSet, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellDims")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCellDims(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetCellDims(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetCellDims")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -2292,6 +2627,16 @@ if isdefined(@__MODULE__, Symbol("GetCellLocatorPrototype")) && isdefined(@__MOD
         GetCellLocatorPrototype(_cp(vtkProbeFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetCellNeighbors")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkIdList) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellNeighbors(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a4::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellNeighbors(_cp(vtkCartesianGrid, a1), a2, _cp(vtkIdList, a3), _cp(vtkIdList, a4))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellNeighbors")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkIdList) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellNeighbors(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a4::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a5) =
+        GetCellNeighbors(_cp(vtkCartesianGrid, a1), a2, _cp(vtkIdList, a3), _cp(vtkIdList, a4), a5)
+end
+
 if isdefined(@__MODULE__, Symbol("GetCellNeighbors")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkIdList) && isdefined(@__MODULE__, :vtkIdList)
     GetCellNeighbors(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a4::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
         GetCellNeighbors(_cp(vtkDataSet, a1), a2, _cp(vtkIdList, a3), _cp(vtkIdList, a4))
@@ -2330,6 +2675,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetCellPointIds")) && isdefined(@__MODULE__, :vtkDataSet)
     GetCellPointIds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2) =
         GetCellPointIds(_cp(vtkDataSet, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellPoints")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellPoints(_cp(vtkCartesianGrid, a1), a2, _cp(vtkIdList, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellPoints")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkIdList)
+    GetCellPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4, a5::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetCellPoints(_cp(vtkCartesianGrid, a1), a2, a3, a4, _cp(vtkIdList, a5))
 end
 
 if isdefined(@__MODULE__, Symbol("GetCellPoints")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkIdList)
@@ -2387,6 +2742,11 @@ if isdefined(@__MODULE__, Symbol("GetCellPoints")) && isdefined(@__MODULE__, :vt
         GetCellPoints(_cp(vtkUnstructuredGrid, a1), a2, a3, a4, _cp(vtkIdList, a5))
 end
 
+if isdefined(@__MODULE__, Symbol("GetCellSize")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetCellSize(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetCellSize")) && isdefined(@__MODULE__, :vtkDataSet)
     GetCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2) =
         GetCellSize(_cp(vtkDataSet, a1), a2)
@@ -2410,6 +2770,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetCellSize")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
     GetCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnstructuredGrid}, a2) =
         GetCellSize(_cp(vtkUnstructuredGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellType")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCellType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetCellType(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetCellType")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -2442,6 +2807,11 @@ if isdefined(@__MODULE__, Symbol("GetCellTypeId")) && isdefined(@__MODULE__, :vt
         GetCellTypeId(_cp(vtkDataSet, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetCellTypes")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCellTypes(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetCellTypes(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetCellTypes")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkCellTypes)
     GetCellTypes(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellTypes}) =
         GetCellTypes(_cp(vtkDataSet, a1), _cp(vtkCellTypes, a2))
@@ -2455,6 +2825,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetCellTypes")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
     GetCellTypes(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnstructuredGrid}) =
         GetCellTypes(_cp(vtkUnstructuredGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetCellTypesArray")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetCellTypesArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetCellTypesArray(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetCellTypesArray")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -2657,6 +3032,21 @@ if isdefined(@__MODULE__, Symbol("GetContributingCellOptionMinValue")) && isdefi
         GetContributingCellOptionMinValue(_cp(vtkGradientFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetConvertLinesToPoints")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetConvertLinesToPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetConvertLinesToPoints(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetConvertPolysToLines")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetConvertPolysToLines(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetConvertPolysToLines(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetConvertStripsToPolys")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetConvertStripsToPolys(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetConvertStripsToPolys(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetCoordinateResults")) && isdefined(@__MODULE__, :vtkArrayCalculator)
     GetCoordinateResults(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkArrayCalculator}) =
         GetCoordinateResults(_cp(vtkArrayCalculator, a1))
@@ -2807,9 +3197,19 @@ if isdefined(@__MODULE__, Symbol("GetCutFunction")) && isdefined(@__MODULE__, :v
         GetCutFunction(_cp(vtkCutter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetData")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetData(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetData")) && isdefined(@__MODULE__, :vtkDataArray) && isdefined(@__MODULE__, :vtkDoubleArray)
     GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2, a3, a4, a5, a6::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDoubleArray}) =
         GetData(_cp(vtkDataArray, a1), a2, a3, a4, a5, _cp(vtkDoubleArray, a6))
+end
+
+if isdefined(@__MODULE__, Symbol("GetData")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        GetData(_cp(vtkMatrix3x3, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetData")) && isdefined(@__MODULE__, :vtkPoints)
@@ -2817,9 +3217,19 @@ if isdefined(@__MODULE__, Symbol("GetData")) && isdefined(@__MODULE__, :vtkPoint
         GetData(_cp(vtkPoints, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetDataDescription")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetDataDescription(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetDataDescription(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetDataDescription")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     GetDataDescription(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
         GetDataDescription(_cp(vtkStructuredGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDataDimension")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetDataDimension(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetDataDimension(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetDataDimension")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -2845,6 +3255,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetDataMode")) && isdefined(@__MODULE__, :vtkXMLWriterBase)
     GetDataMode(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriterBase}) =
         GetDataMode(_cp(vtkXMLWriterBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDataObjectType")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetDataObjectType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetDataObjectType(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDataObjectType")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetDataObjectType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        GetDataObjectType(_cp(vtkCompositeDataSet, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetDataObjectType")) && isdefined(@__MODULE__, :vtkDataObject)
@@ -2900,6 +3320,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetDataReleased")) && isdefined(@__MODULE__, :vtkDataObject)
     GetDataReleased(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
         GetDataReleased(_cp(vtkDataObject, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDataSet")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetDataSet(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        GetDataSet(_cp(vtkCompositeDataSet, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetDataSet")) && isdefined(@__MODULE__, :vtkCompositeDataSet) && isdefined(@__MODULE__, :vtkCompositeDataIterator)
+    GetDataSet(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataIterator}) =
+        GetDataSet(_cp(vtkCompositeDataSet, a1), _cp(vtkCompositeDataIterator, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("GetDataSetOutput")) && isdefined(@__MODULE__, :vtkArrayCalculator)
@@ -2987,9 +3417,34 @@ if isdefined(@__MODULE__, Symbol("GetDeviceVoidPointer")) && isdefined(@__MODULE
         GetDeviceVoidPointer(_cp(vtkDataArray, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetDimensions")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetDimensions(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDimensions")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetDimensions(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetDimensions")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     GetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}, a2) =
         GetDimensions(_cp(vtkStructuredGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetDimensionsValues")) && isdefined(@__MODULE__, :vtkStructuredGrid)
+    GetDimensionsValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
+        GetDimensionsValues(_cp(vtkStructuredGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDirectionMatrix")) && isdefined(@__MODULE__, :vtkImageData)
+    GetDirectionMatrix(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
+        GetDirectionMatrix(_cp(vtkImageData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetDirectionValues")) && isdefined(@__MODULE__, :vtkImageData)
+    GetDirectionValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
+        GetDirectionValues(_cp(vtkImageData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetDistinctCellTypes")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkCellTypes)
@@ -3057,6 +3512,21 @@ if isdefined(@__MODULE__, Symbol("GetExecutive")) && isdefined(@__MODULE__, :vtk
         GetExecutive(_cp(vtkAlgorithm, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetExtent(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetExtent(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4, a5, a6, a7) =
+        GetExtent(_cp(vtkCartesianGrid, a1), a2, a3, a4, a5, a6, a7)
+end
+
 if isdefined(@__MODULE__, Symbol("GetExtent")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     GetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
         GetExtent(_cp(vtkStructuredGrid, a1))
@@ -3072,6 +3542,11 @@ if isdefined(@__MODULE__, Symbol("GetExtent")) && isdefined(@__MODULE__, :vtkStr
         GetExtent(_cp(vtkStructuredGrid, a1), a2, a3, a4, a5, a6, a7)
 end
 
+if isdefined(@__MODULE__, Symbol("GetExtentType")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetExtentType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetExtentType(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetExtentType")) && isdefined(@__MODULE__, :vtkDataObject)
     GetExtentType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
         GetExtentType(_cp(vtkDataObject, a1))
@@ -3080,6 +3555,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetExtentType")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     GetExtentType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
         GetExtentType(_cp(vtkStructuredGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetExtentValues")) && isdefined(@__MODULE__, :vtkStructuredGrid)
+    GetExtentValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
+        GetExtentValues(_cp(vtkStructuredGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetFaceArrayName")) && isdefined(@__MODULE__, :vtkCGNSReader)
@@ -3140,6 +3620,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetFieldDataName")) && isdefined(@__MODULE__, :vtkDataWriter)
     GetFieldDataName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataWriter}) =
         GetFieldDataName(_cp(vtkDataWriter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetFieldDataOwned")) && isdefined(@__MODULE__, :vtkDataObject)
+    GetFieldDataOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
+        GetFieldDataOwned(_cp(vtkDataObject, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetFileMajorVersion")) && isdefined(@__MODULE__, :vtkDataReader)
@@ -3672,6 +4157,11 @@ if isdefined(@__MODULE__, Symbol("GetInputStringLength")) && isdefined(@__MODULE
         GetInputStringLength(_cp(vtkDataReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetInsertLocation")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetInsertLocation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        GetInsertLocation(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetInsideOut")) && isdefined(@__MODULE__, :vtkTableBasedClipDataSet)
     GetInsideOut(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTableBasedClipDataSet}) =
         GetInsideOut(_cp(vtkTableBasedClipDataSet, a1))
@@ -3737,6 +4227,11 @@ if isdefined(@__MODULE__, Symbol("GetLines")) && isdefined(@__MODULE__, :vtkPoly
         GetLines(_cp(vtkPolyData, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetLinesOwned")) && isdefined(@__MODULE__, :vtkPolyData)
+    GetLinesOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
+        GetLinesOwned(_cp(vtkPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetLinks")) && isdefined(@__MODULE__, :vtkPolyData)
     GetLinks(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
         GetLinks(_cp(vtkPolyData, a1))
@@ -3760,6 +4255,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetLoadSurfacePatch")) && isdefined(@__MODULE__, :vtkCGNSReader)
     GetLoadSurfacePatch(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}) =
         GetLoadSurfacePatch(_cp(vtkCGNSReader, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetLocator")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetLocator(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetLocator")) && isdefined(@__MODULE__, :vtkContourFilter)
@@ -3790,6 +4290,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetLowerThreshold")) && isdefined(@__MODULE__, :vtkThreshold)
     GetLowerThreshold(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}) =
         GetLowerThreshold(_cp(vtkThreshold, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetMTime")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetMTime(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetMTime(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetMTime")) && isdefined(@__MODULE__, :vtkContourFilter)
@@ -3867,6 +4372,21 @@ if isdefined(@__MODULE__, Symbol("GetMatchFileName")) && isdefined(@__MODULE__, 
         GetMatchFileName(_cp(vtkEnSightReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetMaxCellSize")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    GetMaxCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        GetMaxCellSize(_cp(vtkAbstractCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetMaxCellSize")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetMaxCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetMaxCellSize(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetMaxCellSize")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetMaxCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetMaxCellSize(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetMaxCellSize")) && isdefined(@__MODULE__, :vtkDataSet)
     GetMaxCellSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         GetMaxCellSize(_cp(vtkDataSet, a1))
@@ -3900,6 +4420,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetMaxNorm")) && isdefined(@__MODULE__, :vtkDataArray)
     GetMaxNorm(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}) =
         GetMaxNorm(_cp(vtkDataArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetMaxSpatialDimension")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetMaxSpatialDimension(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetMaxSpatialDimension(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetMaxSpatialDimension")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -4012,6 +4537,11 @@ if isdefined(@__MODULE__, Symbol("GetMetaData")) && isdefined(@__MODULE__, :vtkM
         GetMetaData(_cp(vtkMultiBlockDataSet, a1), _cp(vtkCompositeDataIterator, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("GetMinSpatialDimension")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetMinSpatialDimension(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetMinSpatialDimension(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetMinSpatialDimension")) && isdefined(@__MODULE__, :vtkDataSet)
     GetMinSpatialDimension(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         GetMinSpatialDimension(_cp(vtkDataSet, a1))
@@ -4045,6 +4575,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetName")) && isdefined(@__MODULE__, :vtkAbstractArray)
     GetName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         GetName(_cp(vtkAbstractArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNextCell")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    GetNextCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetNextCell(_cp(vtkCellArray, a1), _cp(vtkIdList, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNextCell")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetNextCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        GetNextCell(_cp(vtkCellArray, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("GetNonlinearSubdivisionLevel")) && isdefined(@__MODULE__, :vtkDataSetSurfaceFilter)
@@ -4110,6 +4650,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfCellArrays")) && isdefined(@__MODULE__, :vtkXMLReader)
     GetNumberOfCellArrays(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLReader}) =
         GetNumberOfCellArrays(_cp(vtkXMLReader, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfCells")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetNumberOfCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        GetNumberOfCells(_cp(vtkCompositeDataSet, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfCells")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -4182,6 +4727,11 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfComponentsMinValue")) && isdefined(
         GetNumberOfComponentsMinValue(_cp(vtkAbstractArray, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetNumberOfConnectivityEntries")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetNumberOfConnectivityEntries(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetNumberOfConnectivityEntries(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetNumberOfContours")) && isdefined(@__MODULE__, :vtkContourFilter)
     GetNumberOfContours(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}) =
         GetNumberOfContours(_cp(vtkContourFilter, a1))
@@ -4200,6 +4750,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfCoordinateVectorVariables")) && isdefined(@__MODULE__, :vtkArrayCalculator)
     GetNumberOfCoordinateVectorVariables(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkArrayCalculator}) =
         GetNumberOfCoordinateVectorVariables(_cp(vtkArrayCalculator, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfElements")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetNumberOfElements(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        GetNumberOfElements(_cp(vtkCompositeDataSet, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfElements")) && isdefined(@__MODULE__, :vtkDataObject)
@@ -4227,6 +4782,11 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined
         GetNumberOfGenerationsFromBase(_cp(vtkAbstractArray, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkAbstractCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkAlgorithm)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkAlgorithm, a1), a2)
@@ -4242,6 +4802,16 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined
         GetNumberOfGenerationsFromBase(_cp(vtkCGNSReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCellData)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellData}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkCellData, a1), a2)
@@ -4250,6 +4820,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellDataToPointData}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkCellDataToPointData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkCleanPolyData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkCompositeDataSet, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkContourFilter)
@@ -4367,6 +4947,11 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined
         GetNumberOfGenerationsFromBase(_cp(vtkIdList, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkIdTypeArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkImageData)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkImageData, a1), a2)
@@ -4385,6 +4970,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkLineSource)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkLineSource}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkLineSource, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkMatrix3x3, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkMultiBlockDataSet)
@@ -4515,6 +5105,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkThreshold)
     GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}, a2) =
         GetNumberOfGenerationsFromBase(_cp(vtkThreshold, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkTriangleFilter, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkUnsignedCharArray)
+    GetNumberOfGenerationsFromBase(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnsignedCharArray}, a2) =
+        GetNumberOfGenerationsFromBase(_cp(vtkUnsignedCharArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfGenerationsFromBase")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
@@ -4737,6 +5337,16 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfPointArrays")) && isdefined(@__MODU
         GetNumberOfPointArrays(_cp(vtkXMLReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetNumberOfPoints")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetNumberOfPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetNumberOfPoints(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfPoints")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    GetNumberOfPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        GetNumberOfPoints(_cp(vtkCompositeDataSet, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetNumberOfPoints")) && isdefined(@__MODULE__, :vtkPointSet)
     GetNumberOfPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPointSet}) =
         GetNumberOfPoints(_cp(vtkPointSet, a1))
@@ -4775,6 +5385,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetNumberOfScalarArrays")) && isdefined(@__MODULE__, :vtkArrayCalculator)
     GetNumberOfScalarArrays(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkArrayCalculator}) =
         GetNumberOfScalarArrays(_cp(vtkArrayCalculator, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetNumberOfScalarComponents")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetNumberOfScalarComponents(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetNumberOfScalarComponents(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetNumberOfScalarsPerElement")) && isdefined(@__MODULE__, :vtkGenericEnSightReader)
@@ -4882,6 +5497,21 @@ if isdefined(@__MODULE__, Symbol("GetNumberOfVerts")) && isdefined(@__MODULE__, 
         GetNumberOfVerts(_cp(vtkXMLPolyDataReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetObservedProgress")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    GetObservedProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        GetObservedProgress(_cp(vtkPipelineProgressObserver, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetOffset")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    GetOffset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2) =
+        GetOffset(_cp(vtkAbstractCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetOffset")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetOffset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        GetOffset(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("GetOffset")) && isdefined(@__MODULE__, :vtkPlane)
     GetOffset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPlane}) =
         GetOffset(_cp(vtkPlane, a1))
@@ -4910,6 +5540,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetOrigin")) && isdefined(@__MODULE__, :vtkPlane)
     GetOrigin(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPlane}, a2) =
         GetOrigin(_cp(vtkPlane, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetOriginValues")) && isdefined(@__MODULE__, :vtkImageData)
+    GetOriginValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
+        GetOriginValues(_cp(vtkImageData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetOriginalCellIdsName")) && isdefined(@__MODULE__, :vtkDataSetSurfaceFilter)
@@ -5005,6 +5640,16 @@ end
 if isdefined(@__MODULE__, Symbol("GetOutputInformation")) && isdefined(@__MODULE__, :vtkAlgorithm)
     GetOutputInformation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
         GetOutputInformation(_cp(vtkAlgorithm, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetOutputOwned")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    GetOutputOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
+        GetOutputOwned(_cp(vtkAlgorithm, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetOutputPointsPrecision")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetOutputPointsPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetOutputPointsPrecision(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetOutputPointsPrecision")) && isdefined(@__MODULE__, :vtkContourFilter)
@@ -5112,6 +5757,11 @@ if isdefined(@__MODULE__, Symbol("GetPassFieldArrays")) && isdefined(@__MODULE__
         GetPassFieldArrays(_cp(vtkProbeFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetPassLines")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    GetPassLines(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        GetPassLines(_cp(vtkTriangleFilter, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetPassPointArrays")) && isdefined(@__MODULE__, :vtkProbeFilter)
     GetPassPointArrays(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         GetPassPointArrays(_cp(vtkProbeFilter, a1))
@@ -5130,6 +5780,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetPassThroughPointIds")) && isdefined(@__MODULE__, :vtkDataSetSurfaceFilter)
     GetPassThroughPointIds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetSurfaceFilter}) =
         GetPassThroughPointIds(_cp(vtkDataSetSurfaceFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetPassVerts")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    GetPassVerts(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        GetPassVerts(_cp(vtkTriangleFilter, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetPedigreeIds")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
@@ -5162,9 +5817,24 @@ if isdefined(@__MODULE__, Symbol("GetPieceInvariant")) && isdefined(@__MODULE__,
         GetPieceInvariant(_cp(vtkCellDataToPointData, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetPieceInvariant")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetPieceInvariant(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetPieceInvariant(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetPieceInvariant")) && isdefined(@__MODULE__, :vtkDataSetSurfaceFilter)
     GetPieceInvariant(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetSurfaceFilter}) =
         GetPieceInvariant(_cp(vtkDataSetSurfaceFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        GetPoint(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3) =
+        GetPoint(_cp(vtkCartesianGrid, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("GetPoint")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -5267,6 +5937,11 @@ if isdefined(@__MODULE__, Symbol("GetPointArrayStatus")) && isdefined(@__MODULE_
         GetPointArrayStatus(_cp(vtkXMLReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("GetPointCells")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkIdList)
+    GetPointCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        GetPointCells(_cp(vtkCartesianGrid, a1), a2, _cp(vtkIdList, a3))
+end
+
 if isdefined(@__MODULE__, Symbol("GetPointCells")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkIdList)
     GetPointCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
         GetPointCells(_cp(vtkDataSet, a1), a2, _cp(vtkIdList, a3))
@@ -5332,9 +6007,19 @@ if isdefined(@__MODULE__, Symbol("GetPointLocator")) && isdefined(@__MODULE__, :
         GetPointLocator(_cp(vtkPointSet, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetPointMerging")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetPointMerging(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetPointMerging(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetPointer")) && isdefined(@__MODULE__, :vtkIdList)
     GetPointer(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a2) =
         GetPointer(_cp(vtkIdList, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetPoints")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetPoints(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetPoints")) && isdefined(@__MODULE__, :vtkLineSource)
@@ -5397,6 +6082,11 @@ if isdefined(@__MODULE__, Symbol("GetPolys")) && isdefined(@__MODULE__, :vtkPoly
         GetPolys(_cp(vtkPolyData, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetPolysOwned")) && isdefined(@__MODULE__, :vtkPolyData)
+    GetPolysOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
+        GetPolysOwned(_cp(vtkPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetPrecision")) && isdefined(@__MODULE__, :vtkDataWriter)
     GetPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataWriter}) =
         GetPrecision(_cp(vtkDataWriter, a1))
@@ -5415,6 +6105,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetPrecisionMinValue")) && isdefined(@__MODULE__, :vtkXMLWriter)
     GetPrecisionMinValue(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriter}) =
         GetPrecisionMinValue(_cp(vtkXMLWriter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetPreservePolys")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    GetPreservePolys(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        GetPreservePolys(_cp(vtkTriangleFilter, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetProcessAllArrays")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
@@ -5792,6 +6487,16 @@ if isdefined(@__MODULE__, Symbol("GetScalarTree")) && isdefined(@__MODULE__, :vt
         GetScalarTree(_cp(vtkContourFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetScalarType")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetScalarType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetScalarType(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetScalarTypeAsString")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    GetScalarTypeAsString(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        GetScalarTypeAsString(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetScalarTypeMax")) && isdefined(@__MODULE__, :vtkImageData)
     GetScalarTypeMax(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
         GetScalarTypeMax(_cp(vtkImageData, a1))
@@ -5877,6 +6582,11 @@ if isdefined(@__MODULE__, Symbol("GetSelectedScalarComponents")) && isdefined(@_
         GetSelectedScalarComponents(_cp(vtkArrayCalculator, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetSize")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetSize(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetSnapToCellWithClosestPoint")) && isdefined(@__MODULE__, :vtkProbeFilter)
     GetSnapToCellWithClosestPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         GetSnapToCellWithClosestPoint(_cp(vtkProbeFilter, a1))
@@ -5932,6 +6642,11 @@ if isdefined(@__MODULE__, Symbol("GetSpacing")) && isdefined(@__MODULE__, :vtkIm
         GetSpacing(_cp(vtkImageData, a1), a2, a3, a4)
 end
 
+if isdefined(@__MODULE__, Symbol("GetSpacingValues")) && isdefined(@__MODULE__, :vtkImageData)
+    GetSpacingValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
+        GetSpacingValues(_cp(vtkImageData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetSpatialMatch")) && isdefined(@__MODULE__, :vtkProbeFilter)
     GetSpatialMatch(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         GetSpatialMatch(_cp(vtkProbeFilter, a1))
@@ -5960,6 +6675,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetStrips")) && isdefined(@__MODULE__, :vtkPolyData)
     GetStrips(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
         GetStrips(_cp(vtkPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetStripsOwned")) && isdefined(@__MODULE__, :vtkPolyData)
+    GetStripsOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
+        GetStripsOwned(_cp(vtkPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetStructuredGridOutput")) && isdefined(@__MODULE__, :vtkDataSetAlgorithm)
@@ -6082,9 +6802,34 @@ if isdefined(@__MODULE__, Symbol("GetTimeValue")) && isdefined(@__MODULE__, :vtk
         GetTimeValue(_cp(vtkGenericEnSightReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetTolerance")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetTolerance(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("GetTolerance")) && isdefined(@__MODULE__, :vtkProbeFilter)
     GetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         GetTolerance(_cp(vtkProbeFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetTolerance")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    GetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        GetTolerance(_cp(vtkTriangleFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetToleranceIsAbsolute")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetToleranceIsAbsolute(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetToleranceIsAbsolute(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetToleranceMaxValue")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetToleranceMaxValue(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetToleranceMaxValue(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetToleranceMinValue")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    GetToleranceMinValue(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        GetToleranceMinValue(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetTotalNumberOfInputConnections")) && isdefined(@__MODULE__, :vtkAlgorithm)
@@ -6095,6 +6840,21 @@ end
 if isdefined(@__MODULE__, Symbol("GetTransform")) && isdefined(@__MODULE__, :vtkImplicitFunction)
     GetTransform(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImplicitFunction}) =
         GetTransform(_cp(vtkImplicitFunction, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetTraversalCellId")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetTraversalCellId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetTraversalCellId(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetTraversalLocation")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetTraversalLocation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        GetTraversalLocation(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetTraversalLocation")) && isdefined(@__MODULE__, :vtkCellArray)
+    GetTraversalLocation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        GetTraversalLocation(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("GetTuple")) && isdefined(@__MODULE__, :vtkDataArray)
@@ -6135,6 +6895,21 @@ end
 if isdefined(@__MODULE__, Symbol("GetTuple9")) && isdefined(@__MODULE__, :vtkDataArray)
     GetTuple9(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2) =
         GetTuple9(_cp(vtkDataArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("GetTupleIndex")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetTupleIndex(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3) =
+        GetTupleIndex(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3)
+end
+
+if isdefined(@__MODULE__, Symbol("GetTupleIndex")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetTupleIndex(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3, a4, a5) =
+        GetTupleIndex(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3, a4, a5)
+end
+
+if isdefined(@__MODULE__, Symbol("GetTupleIndexForExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetTupleIndexForExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3) =
+        GetTupleIndexForExtent(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3)
 end
 
 if isdefined(@__MODULE__, Symbol("GetTuples")) && isdefined(@__MODULE__, :vtkAbstractArray) && isdefined(@__MODULE__, :vtkIdList) && isdefined(@__MODULE__, :vtkAbstractArray)
@@ -6312,6 +7087,21 @@ if isdefined(@__MODULE__, Symbol("GetValue")) && isdefined(@__MODULE__, :vtkTabl
         GetValue(_cp(vtkTableBasedClipDataSet, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("GetValueIndex")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetValueIndex(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3) =
+        GetValueIndex(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3)
+end
+
+if isdefined(@__MODULE__, Symbol("GetValueIndex")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetValueIndex(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3, a4, a5) =
+        GetValueIndex(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3, a4, a5)
+end
+
+if isdefined(@__MODULE__, Symbol("GetValueIndexForExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataArray)
+    GetValueIndexForExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3) =
+        GetValueIndexForExtent(_cp(vtkCartesianGrid, a1), _cp(vtkDataArray, a2), a3)
+end
+
 if isdefined(@__MODULE__, Symbol("GetValues")) && isdefined(@__MODULE__, :vtkContourFilter)
     GetValues(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}) =
         GetValues(_cp(vtkContourFilter, a1))
@@ -6385,6 +7175,11 @@ end
 if isdefined(@__MODULE__, Symbol("GetVerts")) && isdefined(@__MODULE__, :vtkPolyData)
     GetVerts(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
         GetVerts(_cp(vtkPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("GetVertsOwned")) && isdefined(@__MODULE__, :vtkPolyData)
+    GetVertsOwned(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
+        GetVertsOwned(_cp(vtkPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("GetVoidPointer")) && isdefined(@__MODULE__, :vtkAbstractArray)
@@ -6492,6 +7287,11 @@ if isdefined(@__MODULE__, Symbol("GlobalReleaseDataFlagOn")) && isdefined(@__MOD
         GlobalReleaseDataFlagOn(_cp(vtkDataObject, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("HasAnyBlankCells")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    HasAnyBlankCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        HasAnyBlankCells(_cp(vtkCartesianGrid, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("HasAnyBlankCells")) && isdefined(@__MODULE__, :vtkDataSet)
     HasAnyBlankCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         HasAnyBlankCells(_cp(vtkDataSet, a1))
@@ -6500,6 +7300,11 @@ end
 if isdefined(@__MODULE__, Symbol("HasAnyBlankCells")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     HasAnyBlankCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}) =
         HasAnyBlankCells(_cp(vtkStructuredGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("HasAnyBlankPoints")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    HasAnyBlankPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        HasAnyBlankPoints(_cp(vtkCartesianGrid, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("HasAnyBlankPoints")) && isdefined(@__MODULE__, :vtkDataSet)
@@ -6532,6 +7337,11 @@ if isdefined(@__MODULE__, Symbol("HasArray")) && isdefined(@__MODULE__, :vtkFiel
         HasArray(_cp(vtkFieldData, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("HasAttributeArray")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
+    HasAttributeArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetAttributes}, a2) =
+        HasAttributeArray(_cp(vtkDataSetAttributes, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("HasExecutive")) && isdefined(@__MODULE__, :vtkAlgorithm)
     HasExecutive(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}) =
         HasExecutive(_cp(vtkAlgorithm, a1))
@@ -6555,6 +7365,11 @@ end
 if isdefined(@__MODULE__, Symbol("HasObserver")) && isdefined(@__MODULE__, :vtkObject) && isdefined(@__MODULE__, :vtkCommand)
     HasObserver(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObject}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCommand}) =
         HasObserver(_cp(vtkObject, a1), a2, _cp(vtkCommand, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("Identity")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Identity(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Identity(_cp(vtkMatrix3x3, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("IgnoreFlowSolutionPointersOff")) && isdefined(@__MODULE__, :vtkCGNSReader)
@@ -6587,9 +7402,39 @@ if isdefined(@__MODULE__, Symbol("IgnorePipelineTimeOn")) && isdefined(@__MODULE
         IgnorePipelineTimeOn(_cp(vtkParticleTracerBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ImportLegacyFormat")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    ImportLegacyFormat(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}) =
+        ImportLegacyFormat(_cp(vtkCellArray, a1), _cp(vtkIdTypeArray, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("InitTraversal")) && isdefined(@__MODULE__, :vtkCellArray)
+    InitTraversal(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        InitTraversal(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkAbstractArray)
     Initialize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         Initialize(_cp(vtkAbstractArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    Initialize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        Initialize(_cp(vtkAbstractCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    Initialize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}) =
+        Initialize(_cp(vtkCartesianGrid, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkCellArray)
+    Initialize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Initialize(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    Initialize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        Initialize(_cp(vtkCompositeDataSet, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("Initialize")) && isdefined(@__MODULE__, :vtkDataObject)
@@ -6657,6 +7502,11 @@ if isdefined(@__MODULE__, Symbol("InitializeObjectBase")) && isdefined(@__MODULE
         InitializeObjectBase(_cp(vtkObjectBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("InsertCellPoint")) && isdefined(@__MODULE__, :vtkCellArray)
+    InsertCellPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        InsertCellPoint(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("InsertComponent")) && isdefined(@__MODULE__, :vtkDataArray)
     InsertComponent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2, a3, a4) =
         InsertComponent(_cp(vtkDataArray, a1), a2, a3, a4)
@@ -6665,6 +7515,21 @@ end
 if isdefined(@__MODULE__, Symbol("InsertId")) && isdefined(@__MODULE__, :vtkIdList)
     InsertId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}, a2, a3) =
         InsertId(_cp(vtkIdList, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("InsertNextCell")) && isdefined(@__MODULE__, :vtkCellArray)
+    InsertNextCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        InsertNextCell(_cp(vtkCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("InsertNextCell")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkCell)
+    InsertNextCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCell}) =
+        InsertNextCell(_cp(vtkCellArray, a1), _cp(vtkCell, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("InsertNextCell")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    InsertNextCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        InsertNextCell(_cp(vtkCellArray, a1), _cp(vtkIdList, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("InsertNextCell")) && isdefined(@__MODULE__, :vtkPolyData)
@@ -6997,6 +7862,11 @@ if isdefined(@__MODULE__, Symbol("IntersectWithLine")) && isdefined(@__MODULE__,
         IntersectWithLine(_cp(vtkPlane, a1), a2, a3, a4, a5)
 end
 
+if isdefined(@__MODULE__, Symbol("Invert")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Invert(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Invert(_cp(vtkMatrix3x3, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("InvertOff")) && isdefined(@__MODULE__, :vtkThreshold)
     InvertOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}) =
         InvertOff(_cp(vtkThreshold, a1))
@@ -7022,6 +7892,11 @@ if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkAbstractA
         IsA(_cp(vtkAbstractArray, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2) =
+        IsA(_cp(vtkAbstractCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkAlgorithm)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
         IsA(_cp(vtkAlgorithm, a1), a2)
@@ -7037,6 +7912,16 @@ if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCGNSReade
         IsA(_cp(vtkCGNSReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        IsA(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCellArray)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        IsA(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCellData)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellData}, a2) =
         IsA(_cp(vtkCellData, a1), a2)
@@ -7045,6 +7930,16 @@ end
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellDataToPointData}, a2) =
         IsA(_cp(vtkCellDataToPointData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        IsA(_cp(vtkCleanPolyData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        IsA(_cp(vtkCompositeDataSet, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkContourFilter)
@@ -7162,6 +8057,11 @@ if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkIdList)
         IsA(_cp(vtkIdList, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}, a2) =
+        IsA(_cp(vtkIdTypeArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkImageData)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2) =
         IsA(_cp(vtkImageData, a1), a2)
@@ -7180,6 +8080,11 @@ end
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkLineSource)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkLineSource}, a2) =
         IsA(_cp(vtkLineSource, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2) =
+        IsA(_cp(vtkMatrix3x3, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkMultiBlockDataSet)
@@ -7310,6 +8215,16 @@ end
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkThreshold)
     IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}, a2) =
         IsA(_cp(vtkThreshold, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        IsA(_cp(vtkTriangleFilter, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkUnsignedCharArray)
+    IsA(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnsignedCharArray}, a2) =
+        IsA(_cp(vtkUnsignedCharArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("IsA")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
@@ -7462,6 +8377,11 @@ if isdefined(@__MODULE__, Symbol("IsArrayAnAttribute")) && isdefined(@__MODULE__
         IsArrayAnAttribute(_cp(vtkDataSetAttributes, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("IsCellVisible")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    IsCellVisible(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        IsCellVisible(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("IsCellVisible")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     IsCellVisible(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}, a2) =
         IsCellVisible(_cp(vtkStructuredGrid, a1), a2)
@@ -7512,9 +8432,19 @@ if isdefined(@__MODULE__, Symbol("IsId")) && isdefined(@__MODULE__, :vtkIdList)
         IsId(_cp(vtkIdList, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("IsIdentity")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    IsIdentity(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        IsIdentity(_cp(vtkMatrix3x3, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("IsPointUsedByCell")) && isdefined(@__MODULE__, :vtkPolyData)
     IsPointUsedByCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3) =
         IsPointUsedByCell(_cp(vtkPolyData, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("IsPointVisible")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    IsPointVisible(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        IsPointVisible(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("IsPointVisible")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -7525,6 +8455,11 @@ end
 if isdefined(@__MODULE__, Symbol("IsTriangle")) && isdefined(@__MODULE__, :vtkPolyData)
     IsTriangle(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3, a4) =
         IsTriangle(_cp(vtkPolyData, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("IsValid")) && isdefined(@__MODULE__, :vtkCellArray)
+    IsValid(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        IsValid(_cp(vtkCellArray, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("LoadBndPatchOff")) && isdefined(@__MODULE__, :vtkCGNSReader)
@@ -7592,6 +8527,11 @@ if isdefined(@__MODULE__, Symbol("ModifyRequest")) && isdefined(@__MODULE__, :vt
         ModifyRequest(_cp(vtkAlgorithm, a1), _cp(vtkInformation, a2), a3)
 end
 
+if isdefined(@__MODULE__, Symbol("MultiplyPoint")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    MultiplyPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2, a3) =
+        MultiplyPoint(_cp(vtkMatrix3x3, a1), a2, a3)
+end
+
 if isdefined(@__MODULE__, Symbol("NeedToBuildCells")) && isdefined(@__MODULE__, :vtkPolyData)
     NeedToBuildCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}) =
         NeedToBuildCells(_cp(vtkPolyData, a1))
@@ -7612,9 +8552,24 @@ if isdefined(@__MODULE__, Symbol("NewCellIterator")) && isdefined(@__MODULE__, :
         NewCellIterator(_cp(vtkUnstructuredGrid, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("NewIterator")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    NewIterator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}) =
+        NewIterator(_cp(vtkCompositeDataSet, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("NullData")) && isdefined(@__MODULE__, :vtkFieldData)
     NullData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkFieldData}, a2) =
         NullData(_cp(vtkFieldData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("OperateOnBounds")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    OperateOnBounds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2, a3) =
+        OperateOnBounds(_cp(vtkCleanPolyData, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("OperateOnPoint")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    OperateOnPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2, a3) =
+        OperateOnPoint(_cp(vtkCleanPolyData, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("ParticleCoordinatesByIndexOff")) && isdefined(@__MODULE__, :vtkGenericEnSightReader)
@@ -7667,6 +8622,16 @@ if isdefined(@__MODULE__, Symbol("PassFieldArraysOn")) && isdefined(@__MODULE__,
         PassFieldArraysOn(_cp(vtkProbeFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("PassLinesOff")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PassLinesOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PassLinesOff(_cp(vtkTriangleFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PassLinesOn")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PassLinesOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PassLinesOn(_cp(vtkTriangleFilter, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("PassPointArraysOff")) && isdefined(@__MODULE__, :vtkProbeFilter)
     PassPointArraysOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}) =
         PassPointArraysOff(_cp(vtkProbeFilter, a1))
@@ -7707,14 +8672,49 @@ if isdefined(@__MODULE__, Symbol("PassThroughPointIdsOn")) && isdefined(@__MODUL
         PassThroughPointIdsOn(_cp(vtkDataSetSurfaceFilter, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("PassVertsOff")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PassVertsOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PassVertsOff(_cp(vtkTriangleFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PassVertsOn")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PassVertsOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PassVertsOn(_cp(vtkTriangleFilter, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("PieceInvariantOff")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
     PieceInvariantOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellDataToPointData}) =
         PieceInvariantOff(_cp(vtkCellDataToPointData, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("PieceInvariantOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    PieceInvariantOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        PieceInvariantOff(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("PieceInvariantOn")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
     PieceInvariantOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellDataToPointData}) =
         PieceInvariantOn(_cp(vtkCellDataToPointData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PieceInvariantOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    PieceInvariantOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        PieceInvariantOn(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PipelineProgressObserver_new")) && isdefined(@__MODULE__, :vtkAlgorithm)
+    PipelineProgressObserver_new(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}) =
+        PipelineProgressObserver_new(_cp(vtkAlgorithm, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PointMergingOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    PointMergingOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        PointMergingOff(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PointMergingOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    PointMergingOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        PointMergingOn(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("PrepareForNewData")) && isdefined(@__MODULE__, :vtkDataObject)
@@ -7725,6 +8725,16 @@ end
 if isdefined(@__MODULE__, Symbol("PrepareForNewData")) && isdefined(@__MODULE__, :vtkImageData)
     PrepareForNewData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}) =
         PrepareForNewData(_cp(vtkImageData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PreservePolysOff")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PreservePolysOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PreservePolysOff(_cp(vtkTriangleFilter, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("PreservePolysOn")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    PreservePolysOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}) =
+        PreservePolysOn(_cp(vtkTriangleFilter, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("PrintParticleHistories")) && isdefined(@__MODULE__, :vtkParticleTracerBase)
@@ -8032,6 +9042,11 @@ if isdefined(@__MODULE__, Symbol("ReleaseDataFlagOn")) && isdefined(@__MODULE__,
         ReleaseDataFlagOn(_cp(vtkAlgorithm, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ReleaseLocator")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ReleaseLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ReleaseLocator(_cp(vtkCleanPolyData, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("RemoveAllInputConnections")) && isdefined(@__MODULE__, :vtkAlgorithm)
     RemoveAllInputConnections(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
         RemoveAllInputConnections(_cp(vtkAlgorithm, a1), a2)
@@ -8182,6 +9197,11 @@ if isdefined(@__MODULE__, Symbol("RemoveVectorVariables")) && isdefined(@__MODUL
         RemoveVectorVariables(_cp(vtkArrayCalculator, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ReplaceCell")) && isdefined(@__MODULE__, :vtkCellArray)
+    ReplaceCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3, a4) =
+        ReplaceCell(_cp(vtkCellArray, a1), a2, a3, a4)
+end
+
 if isdefined(@__MODULE__, Symbol("ReplaceCell")) && isdefined(@__MODULE__, :vtkPolyData)
     ReplaceCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3, a4) =
         ReplaceCell(_cp(vtkPolyData, a1), a2, a3, a4)
@@ -8197,6 +9217,11 @@ if isdefined(@__MODULE__, Symbol("ReplaceCell")) && isdefined(@__MODULE__, :vtkU
         ReplaceCell(_cp(vtkUnstructuredGridBase, a1), a2, a3, a4)
 end
 
+if isdefined(@__MODULE__, Symbol("ReplaceCellAtId")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdList)
+    ReplaceCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
+        ReplaceCellAtId(_cp(vtkCellArray, a1), a2, _cp(vtkIdList, a3))
+end
+
 if isdefined(@__MODULE__, Symbol("ReplaceCellPoint")) && isdefined(@__MODULE__, :vtkPolyData)
     ReplaceCellPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3, a4) =
         ReplaceCellPoint(_cp(vtkPolyData, a1), a2, a3, a4)
@@ -8205,6 +9230,11 @@ end
 if isdefined(@__MODULE__, Symbol("ReplaceCellPoint")) && isdefined(@__MODULE__, :vtkPolyData) && isdefined(@__MODULE__, :vtkIdList)
     ReplaceCellPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3, a4, a5::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
         ReplaceCellPoint(_cp(vtkPolyData, a1), a2, a3, a4, _cp(vtkIdList, a5))
+end
+
+if isdefined(@__MODULE__, Symbol("ReplaceCellPointAtId")) && isdefined(@__MODULE__, :vtkCellArray)
+    ReplaceCellPointAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3, a4) =
+        ReplaceCellPointAtId(_cp(vtkCellArray, a1), a2, a3, a4)
 end
 
 if isdefined(@__MODULE__, Symbol("ReplaceInvalidValuesOff")) && isdefined(@__MODULE__, :vtkArrayCalculator)
@@ -8220,6 +9250,11 @@ end
 if isdefined(@__MODULE__, Symbol("ReplaceLinkedCell")) && isdefined(@__MODULE__, :vtkPolyData)
     ReplaceLinkedCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2, a3, a4) =
         ReplaceLinkedCell(_cp(vtkPolyData, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("RequestPipelineCancellation")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    RequestPipelineCancellation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        RequestPipelineCancellation(_cp(vtkPipelineProgressObserver, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("Reserve")) && isdefined(@__MODULE__, :vtkIdList)
@@ -8245,6 +9280,11 @@ end
 if isdefined(@__MODULE__, Symbol("Reset")) && isdefined(@__MODULE__, :vtkAbstractArray)
     Reset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         Reset(_cp(vtkAbstractArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("Reset")) && isdefined(@__MODULE__, :vtkCellArray)
+    Reset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Reset(_cp(vtkCellArray, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("Reset")) && isdefined(@__MODULE__, :vtkFieldData)
@@ -8277,6 +9317,11 @@ if isdefined(@__MODULE__, Symbol("ResetInputArraySpecifications")) && isdefined(
         ResetInputArraySpecifications(_cp(vtkAlgorithm, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ResetPipelineProgress")) && isdefined(@__MODULE__, :vtkPipelineProgressObserver)
+    ResetPipelineProgress(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPipelineProgressObserver}) =
+        ResetPipelineProgress(_cp(vtkPipelineProgressObserver, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("Resize")) && isdefined(@__MODULE__, :vtkAbstractArray)
     Resize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}, a2) =
         Resize(_cp(vtkAbstractArray, a1), a2)
@@ -8302,6 +9347,11 @@ if isdefined(@__MODULE__, Symbol("ResizeCellList")) && isdefined(@__MODULE__, :v
         ResizeCellList(_cp(vtkUnstructuredGrid, a1), a2, a3)
 end
 
+if isdefined(@__MODULE__, Symbol("ResizeExact")) && isdefined(@__MODULE__, :vtkCellArray)
+    ResizeExact(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        ResizeExact(_cp(vtkCellArray, a1), a2, a3)
+end
+
 if isdefined(@__MODULE__, Symbol("ResultNormalsOff")) && isdefined(@__MODULE__, :vtkArrayCalculator)
     ResultNormalsOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkArrayCalculator}) =
         ResultNormalsOff(_cp(vtkArrayCalculator, a1))
@@ -8322,9 +9372,19 @@ if isdefined(@__MODULE__, Symbol("ResultTCoordsOn")) && isdefined(@__MODULE__, :
         ResultTCoordsOn(_cp(vtkArrayCalculator, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("ReverseCell")) && isdefined(@__MODULE__, :vtkCellArray)
+    ReverseCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        ReverseCell(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("ReverseCell")) && isdefined(@__MODULE__, :vtkPolyData)
     ReverseCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPolyData}, a2) =
         ReverseCell(_cp(vtkPolyData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("ReverseCellAtId")) && isdefined(@__MODULE__, :vtkCellArray)
+    ReverseCellAtId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        ReverseCellAtId(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("ScopedUpdate")) && isdefined(@__MODULE__, :vtkAlgorithm)
@@ -8360,6 +9420,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetAbortOutput")) && isdefined(@__MODULE__, :vtkAlgorithm)
     SetAbortOutput(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2) =
         SetAbortOutput(_cp(vtkAlgorithm, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetAbsoluteTolerance")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetAbsoluteTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetAbsoluteTolerance(_cp(vtkCleanPolyData, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("SetActiveAttribute")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
@@ -8537,6 +9602,11 @@ if isdefined(@__MODULE__, Symbol("SetBlockByIndex")) && isdefined(@__MODULE__, :
         SetBlockByIndex(_cp(vtkMultiBlockDataSet, a1), a2, _cp(vtkDataObject, a3))
 end
 
+if isdefined(@__MODULE__, Symbol("SetBlockName")) && isdefined(@__MODULE__, :vtkMultiBlockDataSet)
+    SetBlockName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMultiBlockDataSet}, a2, a3) =
+        SetBlockName(_cp(vtkMultiBlockDataSet, a1), a2, a3)
+end
+
 if isdefined(@__MODULE__, Symbol("SetBlockSize")) && isdefined(@__MODULE__, :vtkXMLWriterBase)
     SetBlockSize(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriterBase}, a2) =
         SetBlockSize(_cp(vtkXMLWriterBase, a1), a2)
@@ -8660,6 +9730,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetCellOrderAndRationalWeights")) && isdefined(@__MODULE__, :vtkDataSet) && isdefined(@__MODULE__, :vtkGenericCell)
     SetCellOrderAndRationalWeights(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkGenericCell}) =
         SetCellOrderAndRationalWeights(_cp(vtkDataSet, a1), a2, _cp(vtkGenericCell, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("SetCells")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
+    SetCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdTypeArray}) =
+        SetCells(_cp(vtkCellArray, a1), a2, _cp(vtkIdTypeArray, a3))
 end
 
 if isdefined(@__MODULE__, Symbol("SetCells")) && isdefined(@__MODULE__, :vtkUnstructuredGrid) && isdefined(@__MODULE__, :vtkCellArray)
@@ -8832,6 +9907,21 @@ if isdefined(@__MODULE__, Symbol("SetContributingCellOption")) && isdefined(@__M
         SetContributingCellOption(_cp(vtkGradientFilter, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetConvertLinesToPoints")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetConvertLinesToPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetConvertLinesToPoints(_cp(vtkCleanPolyData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetConvertPolysToLines")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetConvertPolysToLines(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetConvertPolysToLines(_cp(vtkCleanPolyData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetConvertStripsToPolys")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetConvertStripsToPolys(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetConvertStripsToPolys(_cp(vtkCleanPolyData, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetCoordinateResults")) && isdefined(@__MODULE__, :vtkArrayCalculator)
     SetCoordinateResults(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkArrayCalculator}, a2) =
         SetCoordinateResults(_cp(vtkArrayCalculator, a1), a2)
@@ -8967,6 +10057,26 @@ if isdefined(@__MODULE__, Symbol("SetCutFunction")) && isdefined(@__MODULE__, :v
         SetCutFunction(_cp(vtkCutter, a1), _cp(vtkImplicitFunction, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("SetData")) && isdefined(@__MODULE__, :vtkCellArray)
+    SetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        SetData(_cp(vtkCellArray, a1), a2, a3)
+end
+
+if isdefined(@__MODULE__, Symbol("SetData")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkDataArray) && isdefined(@__MODULE__, :vtkDataArray)
+    SetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}) =
+        SetData(_cp(vtkCellArray, a1), _cp(vtkDataArray, a2), _cp(vtkDataArray, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("SetData")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkDataArray)
+    SetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}) =
+        SetData(_cp(vtkCellArray, a1), a2, _cp(vtkDataArray, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("SetData")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    SetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2) =
+        SetData(_cp(vtkMatrix3x3, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetData")) && isdefined(@__MODULE__, :vtkPoints) && isdefined(@__MODULE__, :vtkDataArray)
     SetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPoints}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}) =
         SetData(_cp(vtkPoints, a1), _cp(vtkDataArray, a2))
@@ -8995,6 +10105,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetDataModeToBinary")) && isdefined(@__MODULE__, :vtkXMLWriterBase)
     SetDataModeToBinary(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriterBase}) =
         SetDataModeToBinary(_cp(vtkXMLWriterBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("SetDataSet")) && isdefined(@__MODULE__, :vtkCompositeDataSet) && isdefined(@__MODULE__, :vtkCompositeDataIterator) && isdefined(@__MODULE__, :vtkDataObject)
+    SetDataSet(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataIterator}, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
+        SetDataSet(_cp(vtkCompositeDataSet, a1), _cp(vtkCompositeDataIterator, a2), _cp(vtkDataObject, a3))
 end
 
 if isdefined(@__MODULE__, Symbol("SetDataType")) && isdefined(@__MODULE__, :vtkPoints)
@@ -9067,6 +10182,16 @@ if isdefined(@__MODULE__, Symbol("SetDelegation")) && isdefined(@__MODULE__, :vt
         SetDelegation(_cp(vtkDataSetSurfaceFilter, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetDimensions")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    SetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        SetDimensions(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetDimensions")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    SetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        SetDimensions(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
 if isdefined(@__MODULE__, Symbol("SetDimensions")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     SetDimensions(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}, a2) =
         SetDimensions(_cp(vtkStructuredGrid, a1), a2)
@@ -9085,6 +10210,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetDirectionMatrix")) && isdefined(@__MODULE__, :vtkImageData)
     SetDirectionMatrix(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2, a3, a4, a5, a6, a7, a8, a9, a10) =
         SetDirectionMatrix(_cp(vtkImageData, a1), a2, a3, a4, a5, a6, a7, a8, a9, a10)
+end
+
+if isdefined(@__MODULE__, Symbol("SetDirectionMatrix")) && isdefined(@__MODULE__, :vtkImageData) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    SetDirectionMatrix(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImageData}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        SetDirectionMatrix(_cp(vtkImageData, a1), _cp(vtkMatrix3x3, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("SetDistributeBlocks")) && isdefined(@__MODULE__, :vtkCGNSReader)
@@ -9112,6 +10242,11 @@ if isdefined(@__MODULE__, Symbol("SetEditable")) && isdefined(@__MODULE__, :vtkP
         SetEditable(_cp(vtkPointSet, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetElement")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    SetElement(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2, a3, a4) =
+        SetElement(_cp(vtkMatrix3x3, a1), a2, a3, a4)
+end
+
 if isdefined(@__MODULE__, Symbol("SetEnableParticleWriting")) && isdefined(@__MODULE__, :vtkParticleTracerBase)
     SetEnableParticleWriting(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkParticleTracerBase}, a2) =
         SetEnableParticleWriting(_cp(vtkParticleTracerBase, a1), a2)
@@ -9125,6 +10260,16 @@ end
 if isdefined(@__MODULE__, Symbol("SetExecutive")) && isdefined(@__MODULE__, :vtkAlgorithm) && isdefined(@__MODULE__, :vtkExecutive)
     SetExecutive(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAlgorithm}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkExecutive}) =
         SetExecutive(_cp(vtkAlgorithm, a1), _cp(vtkExecutive, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("SetExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    SetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        SetExtent(_cp(vtkCartesianGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetExtent")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    SetExtent(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4, a5, a6, a7) =
+        SetExtent(_cp(vtkCartesianGrid, a1), a2, a3, a4, a5, a6, a7)
 end
 
 if isdefined(@__MODULE__, Symbol("SetExtent")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -9677,6 +10822,11 @@ if isdefined(@__MODULE__, Symbol("SetLoadSurfacePatch")) && isdefined(@__MODULE_
         SetLoadSurfacePatch(_cp(vtkCGNSReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetLocator")) && isdefined(@__MODULE__, :vtkCleanPolyData) && isdefined(@__MODULE__, :vtkIncrementalPointLocator)
+    SetLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIncrementalPointLocator}) =
+        SetLocator(_cp(vtkCleanPolyData, a1), _cp(vtkIncrementalPointLocator, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("SetLocator")) && isdefined(@__MODULE__, :vtkContourFilter) && isdefined(@__MODULE__, :vtkIncrementalPointLocator)
     SetLocator(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIncrementalPointLocator}) =
         SetLocator(_cp(vtkContourFilter, a1), _cp(vtkIncrementalPointLocator, a2))
@@ -9822,6 +10972,11 @@ if isdefined(@__MODULE__, Symbol("SetNumberOfBlocks")) && isdefined(@__MODULE__,
         SetNumberOfBlocks(_cp(vtkMultiBlockDataSet, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetNumberOfCells")) && isdefined(@__MODULE__, :vtkCellArray)
+    SetNumberOfCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        SetNumberOfCells(_cp(vtkCellArray, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetNumberOfComponents")) && isdefined(@__MODULE__, :vtkAbstractArray)
     SetNumberOfComponents(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}, a2) =
         SetNumberOfComponents(_cp(vtkAbstractArray, a1), a2)
@@ -9885,6 +11040,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetObjectName")) && isdefined(@__MODULE__, :vtkObject)
     SetObjectName(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObject}, a2) =
         SetObjectName(_cp(vtkObject, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetOffset")) && isdefined(@__MODULE__, :vtkCellArray)
+    SetOffset(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2, a3) =
+        SetOffset(_cp(vtkCellArray, a1), a2, a3)
 end
 
 if isdefined(@__MODULE__, Symbol("SetOffset")) && isdefined(@__MODULE__, :vtkPlane)
@@ -9957,6 +11117,11 @@ if isdefined(@__MODULE__, Symbol("SetOutput")) && isdefined(@__MODULE__, :vtkUns
         SetOutput(_cp(vtkUnstructuredGridReader, a1), _cp(vtkUnstructuredGrid, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("SetOutputPointsPrecision")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetOutputPointsPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetOutputPointsPrecision(_cp(vtkCleanPolyData, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetOutputPointsPrecision")) && isdefined(@__MODULE__, :vtkContourFilter)
     SetOutputPointsPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkContourFilter}, a2) =
         SetOutputPointsPrecision(_cp(vtkContourFilter, a1), a2)
@@ -10012,6 +11177,11 @@ if isdefined(@__MODULE__, Symbol("SetPassFieldArrays")) && isdefined(@__MODULE__
         SetPassFieldArrays(_cp(vtkProbeFilter, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetPassLines")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    SetPassLines(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        SetPassLines(_cp(vtkTriangleFilter, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetPassPointArrays")) && isdefined(@__MODULE__, :vtkProbeFilter)
     SetPassPointArrays(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}, a2) =
         SetPassPointArrays(_cp(vtkProbeFilter, a1), a2)
@@ -10032,6 +11202,11 @@ if isdefined(@__MODULE__, Symbol("SetPassThroughPointIds")) && isdefined(@__MODU
         SetPassThroughPointIds(_cp(vtkDataSetSurfaceFilter, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetPassVerts")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    SetPassVerts(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        SetPassVerts(_cp(vtkTriangleFilter, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetPedigreeIds")) && isdefined(@__MODULE__, :vtkDataSetAttributes) && isdefined(@__MODULE__, :vtkAbstractArray)
     SetPedigreeIds(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetAttributes}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         SetPedigreeIds(_cp(vtkDataSetAttributes, a1), _cp(vtkAbstractArray, a2))
@@ -10045,6 +11220,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetPieceInvariant")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
     SetPieceInvariant(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellDataToPointData}, a2) =
         SetPieceInvariant(_cp(vtkCellDataToPointData, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetPieceInvariant")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetPieceInvariant(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetPieceInvariant(_cp(vtkCleanPolyData, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("SetPieceInvariant")) && isdefined(@__MODULE__, :vtkDataSetSurfaceFilter)
@@ -10102,6 +11282,11 @@ if isdefined(@__MODULE__, Symbol("SetPointLocator")) && isdefined(@__MODULE__, :
         SetPointLocator(_cp(vtkPointSet, a1), _cp(vtkAbstractPointLocator, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("SetPointMerging")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetPointMerging(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetPointMerging(_cp(vtkCleanPolyData, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetPoints")) && isdefined(@__MODULE__, :vtkLineSource) && isdefined(@__MODULE__, :vtkPoints)
     SetPoints(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkLineSource}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkPoints}) =
         SetPoints(_cp(vtkLineSource, a1), _cp(vtkPoints, a2))
@@ -10125,6 +11310,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetPrecision")) && isdefined(@__MODULE__, :vtkXMLWriter)
     SetPrecision(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkXMLWriter}, a2) =
         SetPrecision(_cp(vtkXMLWriter, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetPreservePolys")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    SetPreservePolys(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        SetPreservePolys(_cp(vtkTriangleFilter, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("SetProcessAllArrays")) && isdefined(@__MODULE__, :vtkCellDataToPointData)
@@ -10502,9 +11692,24 @@ if isdefined(@__MODULE__, Symbol("SetTimeValue")) && isdefined(@__MODULE__, :vtk
         SetTimeValue(_cp(vtkGenericEnSightReader, a1), a2)
 end
 
+if isdefined(@__MODULE__, Symbol("SetTolerance")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetTolerance(_cp(vtkCleanPolyData, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SetTolerance")) && isdefined(@__MODULE__, :vtkProbeFilter)
     SetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkProbeFilter}, a2) =
         SetTolerance(_cp(vtkProbeFilter, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetTolerance")) && isdefined(@__MODULE__, :vtkTriangleFilter)
+    SetTolerance(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkTriangleFilter}, a2) =
+        SetTolerance(_cp(vtkTriangleFilter, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetToleranceIsAbsolute")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    SetToleranceIsAbsolute(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}, a2) =
+        SetToleranceIsAbsolute(_cp(vtkCleanPolyData, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("SetTransform")) && isdefined(@__MODULE__, :vtkImplicitFunction)
@@ -10515,6 +11720,16 @@ end
 if isdefined(@__MODULE__, Symbol("SetTransform")) && isdefined(@__MODULE__, :vtkImplicitFunction) && isdefined(@__MODULE__, :vtkAbstractTransform)
     SetTransform(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkImplicitFunction}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractTransform}) =
         SetTransform(_cp(vtkImplicitFunction, a1), _cp(vtkAbstractTransform, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("SetTraversalCellId")) && isdefined(@__MODULE__, :vtkCellArray)
+    SetTraversalCellId(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        SetTraversalCellId(_cp(vtkCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetTraversalLocation")) && isdefined(@__MODULE__, :vtkCellArray)
+    SetTraversalLocation(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        SetTraversalLocation(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("SetTuple")) && isdefined(@__MODULE__, :vtkAbstractArray) && isdefined(@__MODULE__, :vtkAbstractArray)
@@ -10570,6 +11785,11 @@ end
 if isdefined(@__MODULE__, Symbol("SetUnsteadySolutionStartTimestep")) && isdefined(@__MODULE__, :vtkCGNSReader)
     SetUnsteadySolutionStartTimestep(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}, a2) =
         SetUnsteadySolutionStartTimestep(_cp(vtkCGNSReader, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("SetUnstructuredGridCells")) && isdefined(@__MODULE__, :vtkUnstructuredGrid)
+    SetUnstructuredGridCells(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkUnstructuredGrid}, a2, a3, a4) =
+        SetUnstructuredGridCells(_cp(vtkUnstructuredGrid, a1), a2, a3, a4)
 end
 
 if isdefined(@__MODULE__, Symbol("SetUpperThreshold")) && isdefined(@__MODULE__, :vtkThreshold)
@@ -10757,6 +11977,21 @@ if isdefined(@__MODULE__, Symbol("ShallowCopy")) && isdefined(@__MODULE__, :vtkA
         ShallowCopy(_cp(vtkAbstractArray, a1), _cp(vtkAbstractArray, a2))
 end
 
+if isdefined(@__MODULE__, Symbol("ShallowCopy")) && isdefined(@__MODULE__, :vtkAbstractCellArray) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    ShallowCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        ShallowCopy(_cp(vtkAbstractCellArray, a1), _cp(vtkAbstractCellArray, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("ShallowCopy")) && isdefined(@__MODULE__, :vtkCartesianGrid) && isdefined(@__MODULE__, :vtkDataObject)
+    ShallowCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}) =
+        ShallowCopy(_cp(vtkCartesianGrid, a1), _cp(vtkDataObject, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("ShallowCopy")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkAbstractCellArray)
+    ShallowCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractCellArray}) =
+        ShallowCopy(_cp(vtkCellArray, a1), _cp(vtkAbstractCellArray, a2))
+end
+
 if isdefined(@__MODULE__, Symbol("ShallowCopy")) && isdefined(@__MODULE__, :vtkDataArray) && isdefined(@__MODULE__, :vtkAbstractArray)
     ShallowCopy(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
         ShallowCopy(_cp(vtkDataArray, a1), _cp(vtkAbstractArray, a2))
@@ -10857,6 +12092,11 @@ if isdefined(@__MODULE__, Symbol("Squeeze")) && isdefined(@__MODULE__, :vtkAbstr
         Squeeze(_cp(vtkAbstractArray, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("Squeeze")) && isdefined(@__MODULE__, :vtkCellArray)
+    Squeeze(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Squeeze(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("Squeeze")) && isdefined(@__MODULE__, :vtkDataSet)
     Squeeze(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSet}) =
         Squeeze(_cp(vtkDataSet, a1))
@@ -10907,6 +12147,11 @@ if isdefined(@__MODULE__, Symbol("StructuredExecute")) && isdefined(@__MODULE__,
         StructuredExecute(_cp(vtkDataSetSurfaceFilter, a1), _cp(vtkDataSet, a2), _cp(vtkPolyData, a3), a4, a5)
 end
 
+if isdefined(@__MODULE__, Symbol("SupportsGhostArray")) && isdefined(@__MODULE__, :vtkCompositeDataSet)
+    SupportsGhostArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCompositeDataSet}, a2) =
+        SupportsGhostArray(_cp(vtkCompositeDataSet, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("SupportsGhostArray")) && isdefined(@__MODULE__, :vtkDataObject)
     SupportsGhostArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataObject}, a2) =
         SupportsGhostArray(_cp(vtkDataObject, a1), a2)
@@ -10935,6 +12180,16 @@ end
 if isdefined(@__MODULE__, Symbol("ToAOSDataArray")) && isdefined(@__MODULE__, :vtkDataArray)
     ToAOSDataArray(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataArray}) =
         ToAOSDataArray(_cp(vtkDataArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ToleranceIsAbsoluteOff")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ToleranceIsAbsoluteOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ToleranceIsAbsoluteOff(_cp(vtkCleanPolyData, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("ToleranceIsAbsoluteOn")) && isdefined(@__MODULE__, :vtkCleanPolyData)
+    ToleranceIsAbsoluteOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCleanPolyData}) =
+        ToleranceIsAbsoluteOn(_cp(vtkCleanPolyData, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("TransformContinuousIndexToPhysicalPoint")) && isdefined(@__MODULE__, :vtkImageData)
@@ -10977,9 +12232,34 @@ if isdefined(@__MODULE__, Symbol("TransformPhysicalPointToContinuousIndex")) && 
         TransformPhysicalPointToContinuousIndex(_cp(vtkImageData, a1), a2, a3, a4, a5)
 end
 
+if isdefined(@__MODULE__, Symbol("Transpose")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Transpose(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Transpose(_cp(vtkMatrix3x3, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("UnBlankCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    UnBlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        UnBlankCell(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("UnBlankCell")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    UnBlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        UnBlankCell(_cp(vtkCartesianGrid, a1), a2)
+end
+
 if isdefined(@__MODULE__, Symbol("UnBlankCell")) && isdefined(@__MODULE__, :vtkStructuredGrid)
     UnBlankCell(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkStructuredGrid}, a2) =
         UnBlankCell(_cp(vtkStructuredGrid, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("UnBlankPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    UnBlankPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2, a3, a4) =
+        UnBlankPoint(_cp(vtkCartesianGrid, a1), a2, a3, a4)
+end
+
+if isdefined(@__MODULE__, Symbol("UnBlankPoint")) && isdefined(@__MODULE__, :vtkCartesianGrid)
+    UnBlankPoint(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCartesianGrid}, a2) =
+        UnBlankPoint(_cp(vtkCartesianGrid, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("UnBlankPoint")) && isdefined(@__MODULE__, :vtkStructuredGrid)
@@ -11015,6 +12295,11 @@ end
 if isdefined(@__MODULE__, Symbol("Update")) && isdefined(@__MODULE__, :vtkDataSetAttributes)
     Update(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkDataSetAttributes}) =
         Update(_cp(vtkDataSetAttributes, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("UpdateCellCount")) && isdefined(@__MODULE__, :vtkCellArray)
+    UpdateCellCount(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        UpdateCellCount(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("UpdateDataObject")) && isdefined(@__MODULE__, :vtkAlgorithm)
@@ -11087,6 +12372,11 @@ if isdefined(@__MODULE__, Symbol("UpdateWholeExtent")) && isdefined(@__MODULE__,
         UpdateWholeExtent(_cp(vtkAlgorithm, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("Use32BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    Use32BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Use32BitStorage(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("Use3DVectorOff")) && isdefined(@__MODULE__, :vtkCGNSReader)
     Use3DVectorOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCGNSReader}) =
         Use3DVectorOff(_cp(vtkCGNSReader, a1))
@@ -11097,6 +12387,11 @@ if isdefined(@__MODULE__, Symbol("Use3DVectorOn")) && isdefined(@__MODULE__, :vt
         Use3DVectorOn(_cp(vtkCGNSReader, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("Use64BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    Use64BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        Use64BitStorage(_cp(vtkCellArray, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("UseContinuousCellRangeOff")) && isdefined(@__MODULE__, :vtkThreshold)
     UseContinuousCellRangeOff(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}) =
         UseContinuousCellRangeOff(_cp(vtkThreshold, a1))
@@ -11105,6 +12400,26 @@ end
 if isdefined(@__MODULE__, Symbol("UseContinuousCellRangeOn")) && isdefined(@__MODULE__, :vtkThreshold)
     UseContinuousCellRangeOn(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkThreshold}) =
         UseContinuousCellRangeOn(_cp(vtkThreshold, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("UseDefaultStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    UseDefaultStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}) =
+        UseDefaultStorage(_cp(vtkCellArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("UseFixedSize32BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    UseFixedSize32BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        UseFixedSize32BitStorage(_cp(vtkCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("UseFixedSize64BitStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    UseFixedSize64BitStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        UseFixedSize64BitStorage(_cp(vtkCellArray, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("UseFixedSizeDefaultStorage")) && isdefined(@__MODULE__, :vtkCellArray)
+    UseFixedSizeDefaultStorage(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkCellArray}, a2) =
+        UseFixedSizeDefaultStorage(_cp(vtkCellArray, a1), a2)
 end
 
 if isdefined(@__MODULE__, Symbol("UseLocalSeedSourceOff")) && isdefined(@__MODULE__, :vtkStreamTracer)
@@ -11277,6 +12592,11 @@ if isdefined(@__MODULE__, Symbol("WriteVoidPointer")) && isdefined(@__MODULE__, 
         WriteVoidPointer(_cp(vtkDataArray, a1), a2, a3)
 end
 
+if isdefined(@__MODULE__, Symbol("Zero")) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    Zero(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        Zero(_cp(vtkMatrix3x3, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("begin")) && isdefined(@__MODULE__, :vtkIdList)
     var"begin"(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkIdList}) =
         var"begin"(_cp(vtkIdList, a1))
@@ -11322,6 +12642,11 @@ if isdefined(@__MODULE__, Symbol("vtkAbstractArray!SafeDownCast")) && isdefined(
         vtkAbstractArray!SafeDownCast(_cp(vtkObjectBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("vtkAbstractCellArray!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkAbstractCellArray!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkAbstractCellArray!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("vtkAlgorithm!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
     vtkAlgorithm!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
         vtkAlgorithm!SafeDownCast(_cp(vtkObjectBase, a1))
@@ -11342,6 +12667,51 @@ if isdefined(@__MODULE__, Symbol("vtkCGNSReader!SafeDownCast")) && isdefined(@__
         vtkCGNSReader!SafeDownCast(_cp(vtkObjectBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!GetData")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCartesianGrid!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCartesianGrid!GetData(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!GetData")) && isdefined(@__MODULE__, :vtkInformationVector)
+    vtkCartesianGrid!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformationVector}) =
+        vtkCartesianGrid!GetData(_cp(vtkInformationVector, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!GetData")) && isdefined(@__MODULE__, :vtkInformationVector)
+    vtkCartesianGrid!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformationVector}, a2) =
+        vtkCartesianGrid!GetData(_cp(vtkInformationVector, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!GetNumberOfScalarComponents")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCartesianGrid!GetNumberOfScalarComponents(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCartesianGrid!GetNumberOfScalarComponents(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!GetScalarType")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCartesianGrid!GetScalarType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCartesianGrid!GetScalarType(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!HasNumberOfScalarComponents")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCartesianGrid!HasNumberOfScalarComponents(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCartesianGrid!HasNumberOfScalarComponents(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!HasScalarType")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCartesianGrid!HasScalarType(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCartesianGrid!HasScalarType(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCartesianGrid!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkCartesianGrid!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkCartesianGrid!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCellArray!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkCellArray!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkCellArray!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("vtkCellData!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
     vtkCellData!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
         vtkCellData!SafeDownCast(_cp(vtkObjectBase, a1))
@@ -11350,6 +12720,31 @@ end
 if isdefined(@__MODULE__, Symbol("vtkCellDataToPointData!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
     vtkCellDataToPointData!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
         vtkCellDataToPointData!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCleanPolyData!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkCleanPolyData!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkCleanPolyData!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCompositeDataSet!GetData")) && isdefined(@__MODULE__, :vtkInformation)
+    vtkCompositeDataSet!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
+        vtkCompositeDataSet!GetData(_cp(vtkInformation, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCompositeDataSet!GetData")) && isdefined(@__MODULE__, :vtkInformationVector)
+    vtkCompositeDataSet!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformationVector}) =
+        vtkCompositeDataSet!GetData(_cp(vtkInformationVector, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCompositeDataSet!GetData")) && isdefined(@__MODULE__, :vtkInformationVector)
+    vtkCompositeDataSet!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformationVector}, a2) =
+        vtkCompositeDataSet!GetData(_cp(vtkInformationVector, a1), a2)
+end
+
+if isdefined(@__MODULE__, Symbol("vtkCompositeDataSet!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkCompositeDataSet!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkCompositeDataSet!SafeDownCast(_cp(vtkObjectBase, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("vtkContourFilter!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
@@ -11542,6 +12937,16 @@ if isdefined(@__MODULE__, Symbol("vtkIdList!SafeDownCast")) && isdefined(@__MODU
         vtkIdList!SafeDownCast(_cp(vtkObjectBase, a1))
 end
 
+if isdefined(@__MODULE__, Symbol("vtkIdTypeArray!FastDownCast")) && isdefined(@__MODULE__, :vtkAbstractArray)
+    vtkIdTypeArray!FastDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
+        vtkIdTypeArray!FastDownCast(_cp(vtkAbstractArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkIdTypeArray!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkIdTypeArray!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkIdTypeArray!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
 if isdefined(@__MODULE__, Symbol("vtkImageData!GetData")) && isdefined(@__MODULE__, :vtkInformation)
     vtkImageData!GetData(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkInformation}) =
         vtkImageData!GetData(_cp(vtkInformation, a1))
@@ -11580,6 +12985,26 @@ end
 if isdefined(@__MODULE__, Symbol("vtkLineSource!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
     vtkLineSource!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
         vtkLineSource!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkMatrix3x3!Invert")) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    vtkMatrix3x3!Invert(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        vtkMatrix3x3!Invert(_cp(vtkMatrix3x3, a1), _cp(vtkMatrix3x3, a2))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkMatrix3x3!Multiply3x3")) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    vtkMatrix3x3!Multiply3x3(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a3::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        vtkMatrix3x3!Multiply3x3(_cp(vtkMatrix3x3, a1), _cp(vtkMatrix3x3, a2), _cp(vtkMatrix3x3, a3))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkMatrix3x3!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkMatrix3x3!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkMatrix3x3!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkMatrix3x3!Transpose")) && isdefined(@__MODULE__, :vtkMatrix3x3) && isdefined(@__MODULE__, :vtkMatrix3x3)
+    vtkMatrix3x3!Transpose(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}, a2::CxxWrap.CxxWrapCore.SmartPointer{<:vtkMatrix3x3}) =
+        vtkMatrix3x3!Transpose(_cp(vtkMatrix3x3, a1), _cp(vtkMatrix3x3, a2))
 end
 
 if isdefined(@__MODULE__, Symbol("vtkMultiBlockDataSet!GetData")) && isdefined(@__MODULE__, :vtkInformation)
@@ -11785,6 +13210,21 @@ end
 if isdefined(@__MODULE__, Symbol("vtkThreshold!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
     vtkThreshold!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
         vtkThreshold!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkTriangleFilter!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkTriangleFilter!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkTriangleFilter!SafeDownCast(_cp(vtkObjectBase, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkUnsignedCharArray!FastDownCast")) && isdefined(@__MODULE__, :vtkAbstractArray)
+    vtkUnsignedCharArray!FastDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkAbstractArray}) =
+        vtkUnsignedCharArray!FastDownCast(_cp(vtkAbstractArray, a1))
+end
+
+if isdefined(@__MODULE__, Symbol("vtkUnsignedCharArray!SafeDownCast")) && isdefined(@__MODULE__, :vtkObjectBase)
+    vtkUnsignedCharArray!SafeDownCast(a1::CxxWrap.CxxWrapCore.SmartPointer{<:vtkObjectBase}) =
+        vtkUnsignedCharArray!SafeDownCast(_cp(vtkObjectBase, a1))
 end
 
 if isdefined(@__MODULE__, Symbol("vtkUnstructuredGrid!DecomposeAPolyhedronCell")) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkCellArray) && isdefined(@__MODULE__, :vtkIdTypeArray)
@@ -11994,6 +13434,9 @@ EmitDiagnostic(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
 EmitScopedDiagnosticForTesting(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
     EmitScopedDiagnosticForTesting(_cp(vtkAlgorithm, a1), a2, a3)
 
+EmitTestProgress(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
+    EmitTestProgress(_cp(vtkAlgorithm, a1), a2)
+
 GetArray(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     GetArray(_cp(vtkFieldData, a1), a2)
 
@@ -12002,6 +13445,12 @@ GetArrayName(a1::CxxWrap.CxxWrapCore.SmartPointer) =
 
 GetArrayNameOf(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     GetArrayNameOf(_cp(vtkFieldData, a1), a2)
+
+GetArrayRangeValues(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
+    GetArrayRangeValues(_cp(vtkDataArray, a1), a2, a3)
+
+GetBoundsValues(a1::CxxWrap.CxxWrapCore.SmartPointer) =
+    GetBoundsValues(_cp(vtkDataSet, a1))
 
 GetCellData(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     GetCellData(_cp(vtkDataSet, a1))
@@ -12021,6 +13470,9 @@ GetComponent(a1::CxxWrap.CxxWrapCore.SmartPointer, a2, a3) =
 GetDataType(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     GetDataType(_cp(vtkAbstractArray, a1))
 
+GetFieldDataOwned(a1::CxxWrap.CxxWrapCore.SmartPointer) =
+    GetFieldDataOwned(_cp(vtkDataObject, a1))
+
 GetNumberOfArrays(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     GetNumberOfArrays(_cp(vtkFieldData, a1))
 
@@ -12039,6 +13491,9 @@ GetNumberOfTuples(a1::CxxWrap.CxxWrapCore.SmartPointer) =
 GetOutput(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     GetOutput(_cp(vtkAlgorithm, a1))
 
+GetOutputOwned(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
+    GetOutputOwned(_cp(vtkAlgorithm, a1), a2)
+
 GetPointCoordinates(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     GetPointCoordinates(_cp(vtkPointSet, a1), a2)
 
@@ -12053,6 +13508,9 @@ GetTimeSteps(a1::CxxWrap.CxxWrapCore.SmartPointer) =
 
 HasArray(a1::CxxWrap.CxxWrapCore.SmartPointer, a2) =
     HasArray(_cp(vtkFieldData, a1), a2)
+
+PipelineProgressObserver_new(a1::CxxWrap.CxxWrapCore.SmartPointer) =
+    PipelineProgressObserver_new(_cp(vtkAlgorithm, a1))
 
 ScopedUpdate(a1::CxxWrap.CxxWrapCore.SmartPointer) =
     ScopedUpdate(_cp(vtkAlgorithm, a1))

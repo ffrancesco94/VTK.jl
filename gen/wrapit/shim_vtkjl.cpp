@@ -10,6 +10,7 @@
 // Type registrations and plain method bindings come from WrapIt.
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <jlcxx/jlcxx.hpp>
 #include <jlcxx/smart_pointers.hpp>
@@ -27,6 +28,7 @@
 #include <vtkCellData.h>
 #include <vtkCellDataToPointData.h>
 #include <vtkCommand.h>
+#include <vtkCompositeDataSet.h>
 #include <vtkContourFilter.h>
 #include <vtkCutter.h>
 #include <vtkDataArray.h>
@@ -94,6 +96,10 @@
 #include <vtkXMLStructuredGridWriter.h>
 #include <vtkXMLUnstructuredGridReader.h>
 #include <vtkXMLUnstructuredGridWriter.h>
+#include <vtkMatrix3x3.h>
+#include <vtkCellArray.h>
+#include <vtkIdTypeArray.h>
+#include <vtkUnsignedCharArray.h>
 
 #include "shim_vtkjl.h"
 
@@ -192,6 +198,48 @@ private:
 };
 
 vtkStandardNewMacro(vtkJuliaDiagnosticCollector);
+
+class vtkPipelineProgressObserver : public vtkCommand {
+    public:
+        static vtkPipelineProgressObserver *New();
+
+        void Execute(vtkObject*, unsigned long eventId, void *callData) override {
+            if (eventId != vtkCommand::ProgressEvent || callData == nullptr) {
+                return;
+            }
+            this->Progress.store(*static_cast<double *>(callData), std::memory_order_relaxed);
+            if (this->CancelRequested.load(std::memory_order_relaxed) && this->Algorithm != nullptr) {
+                this->Algorithm->AbortExecuteOn();
+            }
+        }
+
+        void SetAlgorithm(vtkAlgorithm* algorithm) {
+            this->Algorithm = algorithm;
+        }
+
+        double ObservedProgress() const {
+            return this->Progress.load(std::memory_order_relaxed);
+        }
+
+        void RequestCancellation() {
+            this->CancelRequested.store(true, std::memory_order_relaxed);
+            if (this->Algorithm != nullptr) {
+                this->Algorithm->AbortExecuteOn();
+            }
+        }
+
+        void Reset() {
+            this->Progress.store(0.0, std::memory_order_relaxed);
+            this->CancelRequested.store(false, std::memory_order_relaxed);
+        }
+
+    private:
+        vtkAlgorithm *Algorithm = nullptr;
+        std::atomic<double> Progress{0.0};
+        std::atomic<bool> CancelRequested{false};
+};
+
+vtkStandardNewMacro(vtkPipelineProgressObserver);
 
 // Attach for the lifetime of one native call and remove every observer on all
 // exits. Tag-based removal leaves independent/nested observers untouched.
@@ -309,9 +357,20 @@ template <typename T> vtkSmartPointer<T> take_ref(T *raw) {
 // for an (ncomponents, ntuples) matrix. The arrays are created directly at
 // the target dimensionality so they are plain Array objects (not the
 // immutable wrapper types that Julia's reshape/reinterpret produce).
+//
+// CxxWrap maps C++ `long long` to its own CxxLongLong Julia type, not Int64,
+// so a view of an id-type array would convert (copy) when stored in the
+// VTKDataArray{T} wrapper. Map 64-bit C++ integer types to
+// long/unsigned long (which map to Int64/UInt64 on LP64, matching
+// VTK_TO_JULIA_TYPE) so the views stay zero-copy.
+template <typename V>
+using JuliaValueT = std::conditional_t<
+    std::is_same_v<V, long long>, long,
+    std::conditional_t<std::is_same_v<V, unsigned long long>, unsigned long, V>>;
+
 struct ZeroCopyDataWorker {
   template <typename ArrayT> void operator()(ArrayT *arr, jl_value_t *&out) {
-    using V = std::remove_const_t<typename ArrayT::ValueType>;
+    using V = JuliaValueT<std::remove_const_t<typename ArrayT::ValueType>>;
     const jlcxx::cxxint_t n = static_cast<jlcxx::cxxint_t>(
         arr->GetNumberOfComponents() * arr->GetNumberOfTuples());
     V *ptr = static_cast<V *>(arr->GetVoidPointer(0));
@@ -324,7 +383,7 @@ struct ZeroCopyDataWorker {
 
 struct ZeroCopyMatrixWorker {
   template <typename ArrayT> void operator()(ArrayT *arr, jl_value_t *&out) {
-    using V = std::remove_const_t<typename ArrayT::ValueType>;
+    using V = JuliaValueT<std::remove_const_t<typename ArrayT::ValueType>>;
     const jlcxx::cxxint_t ncomp =
         static_cast<jlcxx::cxxint_t>(arr->GetNumberOfComponents());
     const jlcxx::cxxint_t nt =
@@ -369,9 +428,41 @@ public:
 };
 vtkStandardNewMacro(vtkJuliaDerivedPolyData);
 
+// ---- Helpers for bulk dataset constructions ----
+vtkSmartPointer<vtkIdTypeArray> MakeIdArray(
+        const std::vector<int64_t> &values
+        ) {
+    auto array = vtkSmartPointer<vtkIdTypeArray>::New();
+    array->SetNumberOfTuples(static_cast<vtkIdType>(values.size()));
+    if (!values.empty()) {
+        std::copy(values.begin(), values.end(), array->GetPointer(0));
+    }
+    return array;
+}
+
+vtkSmartPointer<vtkCellArray> MakeCellArray(
+        const std::vector<int64_t> &offsetsValues,
+        const std::vector<int64_t> &connectivityValues
+        ) {
+    if (offsetsValues.empty()) {
+        throw std::runtime_error("MakeCellArray: offsets cannot be empty");
+    }
+
+    auto offsets = MakeIdArray(offsetsValues);
+    auto connectivity = MakeIdArray(connectivityValues);
+    auto cells = vtkSmartPointer<vtkCellArray>::New();
+    cells->SetData(offsets.GetPointer(), connectivity.GetPointer());
+    return cells;
+}
 } // namespace
 
 namespace jlcxx {
+template <>
+struct SuperType<vtkPipelineProgressObserver> {
+    typedef vtkObjectBase type;
+};
+
+
 void defer_vtk_smart_pointer_deletion(void *pointer,
                                       void (*deleter)(void *)) {
   if (pointer == nullptr) {
@@ -410,6 +501,12 @@ void register_shim_methods(jlcxx::Module &mod) {
     return vtkSmartPointer<vtkDataArray>(p);
   });
   mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkIntArray> &p) {
+    return vtkSmartPointer<vtkDataArray>(p);
+  });
+  mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkIdTypeArray> &p) {
+    return vtkSmartPointer<vtkDataArray>(p);
+  });
+  mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkUnsignedCharArray> &p) {
     return vtkSmartPointer<vtkDataArray>(p);
   });
   mod.method("DrainVTKDeletions", []() { return drain_deferred_deletions(); });
@@ -488,6 +585,16 @@ void register_shim_methods(jlcxx::Module &mod) {
              [](vtkDataArray *a) { return zero_copy_data(a); });
   mod.method("zero_copy_matrix",
              [](vtkDataArray *a) { return zero_copy_matrix(a); });
+
+  mod.method("GetArrayRangeValues", [](vtkDataArray *array, int64_t component, bool finite) {
+          std::vector<double> values(2);
+          if (finite) {
+            array->GetFiniteRange(values.data(), static_cast<int>(component));
+          } else {
+            array->GetRange(values.data(), static_cast<int>(component));
+          }
+          return values;
+          });
 
   // Deep copy stuff
   mod.method("TakeRefDataObject", [](vtkDataObject *object) {
@@ -572,6 +679,9 @@ void register_shim_methods(jlcxx::Module &mod) {
     array->SetName(name.c_str());
     array->InsertNextValue("nonnumeric");
     f->AddArray(array);
+  });
+  mod.method("GetFieldDataOwned", [](vtkDataObject *object) {
+          return take_ref<vtkFieldData>(object->GetFieldData());
   });
   // Generic typed array factory over the VTK scalar type ids (see vtkType.h).
   mod.method("CreateDataArray", [](int dataType, int64_t ncomp) {
@@ -661,7 +771,42 @@ void register_shim_methods(jlcxx::Module &mod) {
   mod.method("GetOutput", [](vtkAlgorithm *a) {
     return take_ref(a->GetOutputDataObject(0));
   });
+  mod.method("GetOutputOwned", [](vtkAlgorithm *a, int port) {
+          return take_ref(a->GetOutputDataObject(port));
+  });
 
+  // ---- persistent pipeline progress/cancellation ---- 
+  mod.add_type<vtkPipelineProgressObserver>(
+          "vtkPipelineProgressObserver", jlcxx::julia_base_type<vtkObjectBase>()
+          );
+  mod.method("PipelineProgressObserver_new", [](vtkAlgorithm *a) {
+        if (a == nullptr) {
+        throw std::runtime_error("PipelineProgressObserver_new: null algorithm");
+        }
+        auto observer = take_ref<vtkPipelineProgressObserver>(
+                vtkPipelineProgressObserver::New());
+        observer->SetAlgorithm(a);
+        a->AddObserver(vtkCommand::ProgressEvent, observer);
+        return observer;
+  });
+  mod.method("GetObservedProgress", [](vtkPipelineProgressObserver *o) {
+          return o->ObservedProgress();
+  });
+  mod.method("RequestPipelineCancellation", [](vtkPipelineProgressObserver *o) {
+          o->RequestCancellation();
+  });
+  mod.method("ResetPipelineProgress", [](vtkPipelineProgressObserver *o) {
+      o->Reset();
+  });
+  mod.method("EmitTestProgress",
+          [](vtkAlgorithm *a, const std::vector<double> &values) {
+          if (a == nullptr) {
+            throw std::runtime_error("EmitTestProgress: null algorithm");
+          }
+          for (double value: values) {
+            a->InvokeEvent(vtkCommand::ProgressEvent, &value);
+          }
+  });
   // ---- XML readers ----
   mod.method("XMLUnstructuredGridReader_new", []() {
     return vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
@@ -825,6 +970,30 @@ void register_shim_methods(jlcxx::Module &mod) {
              [](vtkMultiBlockDataSet *m, int64_t i, vtkDataObject *b) {
                m->SetBlock(static_cast<unsigned int>(i), b);
              });
+  mod.method("GetBlockName",
+          [](vtkMultiBlockDataSet *m, int64_t i) -> std::string {
+          if (m == nullptr) {
+            throw std::runtime_error("GetBlockName: null multiblock");
+          }
+          if (i < 0 || static_cast<unsigned int>(i) >= m->GetNumberOfBlocks()) {
+              throw std::out_of_range("GetBlockName: block index out of range");
+          }
+          const unsigned int index = static_cast<unsigned int>(i);
+          if (!m->HasMetaData(index)) {
+              return std::string();
+          }
+          const char *name = m->GetMetaData(index)->Get(vtkCompositeDataSet::NAME());
+          return name == nullptr ? std::string() : std::string(name);
+  });
+  mod.method("SetBlockName", [](vtkMultiBlockDataSet *m, int64_t i, const std::string &name) {
+          if (m == nullptr) {
+              throw std::runtime_error("SetBlockName: null multiblock");
+          }
+          if (i < 0 || static_cast<unsigned int>(i) >= m->GetNumberOfBlocks()) {
+              throw std::out_of_range("SetBlockName: block index out of range");
+          }
+          m->GetMetaData(static_cast<unsigned int>(i))->Set(vtkCompositeDataSet::NAME(), name.c_str());
+  });
   // NOTE: SetNumberOfBlocks is generated by WrapIt (macro); not bound here.
   mod.method("XMLMultiBlockDataReader_new", []() {
     return vtkSmartPointer<vtkXMLMultiBlockDataReader>::New();
@@ -899,5 +1068,101 @@ void register_shim_methods(jlcxx::Module &mod) {
   mod.method("GetClassName", [](vtkObjectBase *o) -> std::string {
     const char *name = o->GetClassName();
     return name == nullptr ? std::string() : std::string(name);
+  });
+  // --- DataSetAttributes bindings ---- 
+  // GetAttribute (not GetArray, which indexes arrays positionally) returns
+  // the array currently active for the given attribute type.
+  mod.method("HasAttributeArray", [](vtkDataSetAttributes* attributes, int64_t attribute) {
+          return attributes->GetAttribute(static_cast<int>(attribute)) != nullptr;
+          });
+  mod.method("GetAttributeArrayOwned", [](vtkDataSetAttributes* attributes, int64_t attribute){
+          return take_ref<vtkDataArray>(attributes->GetAttribute(static_cast<int>(attribute)));
+          });
+  // ---- Stuff related to extents ---- 
+  mod.method("GetBoundsValues", [](vtkDataSet* dataset) {
+          std::vector<double> values(6);
+          dataset->GetBounds(values.data());
+          return values;
+          });
+  mod.method("GetDimensionsValues", [](vtkStructuredGrid* grid) {
+          std::vector<int> values(3);
+          grid->GetDimensions(values.data());
+          return values;
+          });
+  mod.method("GetExtentValues", [](vtkStructuredGrid* grid) {
+          std::vector<int> values(6);
+          grid->GetExtent(values.data());
+          return values;
+          });
+  mod.method("GetOriginValues", [](vtkImageData* image) {
+          std::vector<double> values(3);
+          image->GetOrigin(values.data());
+          return values;
+          });
+  mod.method("GetSpacingValues", [](vtkImageData* image) {
+          std::vector<double> values(3);
+          image->GetSpacing(values.data());
+          return values;
+          });
+  mod.method("GetDirectionValues", [](vtkImageData* image) {
+          double *data = image->GetDirectionMatrix()->GetData();
+          return std::vector<double>(data, data+9);
+          });
+
+mod.method("MakeCellArray",
+           [](const std::vector<int64_t> &offsetsValues,
+              const std::vector<int64_t> &connectivityValues) {
+             return MakeCellArray(offsetsValues, connectivityValues);
+           });
+
+mod.method("SetUnstructuredGridCells",
+           [](vtkUnstructuredGrid *grid,
+              const std::vector<int64_t> &typeValues,
+              const std::vector<int64_t> &offsetsValues,
+              const std::vector<int64_t> &connectivityValues) {
+             auto types = vtkSmartPointer<vtkUnsignedCharArray>::New();
+             types->SetNumberOfTuples(
+                 static_cast<vtkIdType>(typeValues.size()));
+
+             for (size_t i = 0; i < typeValues.size(); ++i) {
+               types->SetValue(
+                   static_cast<vtkIdType>(i),
+                   static_cast<unsigned char>(typeValues[i]));
+             }
+
+             auto cells =
+                 MakeCellArray(offsetsValues, connectivityValues);
+             grid->SetCells(types, cells);
+           });
+
+  // ---- PolyData topology: owned cell-array handles ----
+  // The WrapIt-generated GetVerts/GetLines/GetPolys/GetStrips return raw
+  // non-owning pointers; the *Owned variants take_ref so Julia can hold them
+  // safely, and expose the offsets/connectivity arrays for zero-copy views.
+  mod.method("GetVertsOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetVertsOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetVerts());
+  });
+  mod.method("GetLinesOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetLinesOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetLines());
+  });
+  mod.method("GetPolysOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetPolysOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetPolys());
+  });
+  mod.method("GetStripsOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetStripsOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetStrips());
+  });
+  mod.method("GetCellArrayOffsetsOwned", [](vtkCellArray *c) {
+    if (c == nullptr) throw std::runtime_error("GetCellArrayOffsetsOwned: null cell array");
+    return take_ref<vtkIdTypeArray>(
+        vtkIdTypeArray::SafeDownCast(c->GetOffsetsArray()));
+  });
+  mod.method("GetCellArrayConnectivityOwned", [](vtkCellArray *c) {
+    if (c == nullptr) throw std::runtime_error("GetCellArrayConnectivityOwned: null cell array");
+    return take_ref<vtkIdTypeArray>(
+        vtkIdTypeArray::SafeDownCast(c->GetConnectivityArray()));
   });
 }

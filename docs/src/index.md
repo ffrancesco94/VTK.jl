@@ -5,16 +5,24 @@ It is built on [`VTK_jll`](https://github.com/JuliaBinaryWrappers/VTK_jll.jl)
 (binaries) and [`CxxWrap.jl`](https://github.com/JuliaInterop/CxxWrap.jl)
 (bindings) via [`VTK_julia_jll`](https://github.com/JuliaBinaryWrappers/VTK_julia_jll.jl). At the moment there are is no visualisation pipeline, nor a MPI-aware pipeline.
 
-```julia
+```@example index
 using VTK
 
-ug = VTK.read_vtu("case.vtu")
-p  = VTK.field_array(VTK.point_data(ug), "p")   # VTKDataArray{Float64}
-p[1, 1:10] .= 0.0                                # zero-copy write-through
+# Build a small input file in a temporary directory (cleaned up at exit).
+dir = mktempdir()
+coords = Float32[0 1 1 0 0 1 1 0; 0 0 1 1 0 0 1 1; 0 0 0 0 1 1 1 1]
+cells = [VTK.MeshCell(VTK.VTKCellTypes.VTK_HEXAHEDRON, 1:8)]
+seed = VTK.UnstructuredGrid(coords, cells)
+VTK.point_data(seed)["p"] = Float32.(0:7)
+VTK.write_vtu(seed, joinpath(dir, "case.vtu"))
+
+ug = VTK.read_vtu(joinpath(dir, "case.vtu"))
+p  = VTK.field_array(VTK.point_data(ug), "p")   # VTKDataArray{Float32}
+p[1, 1:8] .= 0.0                                 # zero-copy write-through
 
 plane = VTK.plane((0.5, 0, 0), (1, 0, 0))
 clipped = VTK.clip(ug, plane)                    # vtkUnstructuredGrid
-VTK.write_vtu(clipped, "clipped.vtu")            # zlib-compressed XML
+VTK.write_vtu(clipped, joinpath(dir, "clipped.vtu"))  # zlib-compressed XML
 ```
 
 ## What works
@@ -23,12 +31,18 @@ VTK.write_vtu(clipped, "clipped.vtu")            # zlib-compressed XML
 inheritance mirrored on the Julia side (`vtkUnstructuredGrid <: vtkPointSet <:
 vtkDataSet`).
 - **Zero-copy arrays**: typed `VTKDataArray{T}` views of VTK's C++ objects
-- **I/O**: `.vtu`/`.vtp` readers and writers, as well as `.vtm`, CGNS and
+- **I/O**: `.vtu`/`.vtp`/`.vti`/`.vtr`/`.vts`/`.vtm`, legacy `.vtk`, CGNS and
 EnSight — including time-dependent (transient) cases, stepped through with
-`EnSightReader`/`CGNSReader` + `read_timestep`/`read_at`; interop with
-ReadVTK.jl and WriteVTK.jl in both directions.
+`EnSightReader`/`CGNSReader` + `read_timestep`/`read_at`; generic
+`Reader`/`Writer`/`load`/`save` dispatch by file extension, extensible via
+`register_format!`; interop with ReadVTK.jl and WriteVTK.jl in both directions.
 - **Filters**: clip, slice, cell↔point data conversion, contour, surface
-extraction, line probes, plus the plane implicit function.
+extraction, line probes, calculator/gradient/threshold, stream tracing, plus
+the plane implicit function — eager wrappers or retained `Pipeline`s with
+progress and cooperative cancellation.
+- **Composite data**: multiblock `.vtm` containers with flat, named
+(`mb["fluid"]`), and recursive path (`mb["solid", 2]`) access, `eachleaf`
+traversal, and a bounded tree display.
 - **Cells**: VTKBase cell-type registry, iterators, and `MeshCell` conversion
 straight into `WriteVTK.vtk_grid`.
 

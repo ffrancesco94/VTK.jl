@@ -6,7 +6,7 @@
 # does, and element access is plain Julia array indexing (type-stable).
 
 # VTK scalar type ids (vtkType.h) -> Julia storage types
-const VTK_TO_JULIA_TYPE = Dict{Int,Type}(
+const VTK_TO_JULIA_TYPE = Dict{Int, Type}(
     2 => Cchar,    # VTK_CHAR
     15 => Int8,    # VTK_SIGNED_CHAR
     3 => UInt8,    # VTK_UNSIGNED_CHAR
@@ -23,7 +23,7 @@ const VTK_TO_JULIA_TYPE = Dict{Int,Type}(
     17 => UInt64,  # VTK_UNSIGNED_LONG_LONG
 )
 
-const JULIA_TO_VTK_TYPE = Dict{Type,Int}(
+const JULIA_TO_VTK_TYPE = Dict{Type, Int}(
     Cchar => 2,
     Int8 => 15,
     UInt8 => 3,
@@ -50,6 +50,8 @@ _asdataarray_upcast(p) = upcast_dataarray(CxxWrap.CxxWrapCore.ConstCxxRef(p))
 _as_dataarray_sp(p::SP{vtkDoubleArray}) = _asdataarray_upcast(p)
 _as_dataarray_sp(p::SP{vtkFloatArray}) = _asdataarray_upcast(p)
 _as_dataarray_sp(p::SP{vtkIntArray}) = _asdataarray_upcast(p)
+_as_dataarray_sp(p::SP{vtkIdTypeArray}) = _asdataarray_upcast(p)
+_as_dataarray_sp(p::SP{vtkUnsignedCharArray}) = _asdataarray_upcast(p)
 
 """
     scalar_type(da) -> Type
@@ -102,6 +104,25 @@ VTKDataArray(obj::CxxWrap.CxxWrapCore.SmartPointer) =
     VTKDataArray{scalar_type(_as_dataarray_sp(obj))}(obj)
 
 """
+    raw_data(da) -> AbstractVector
+
+Zero-copy flat view of the array storage (component-fastest, length
+`ncomponents * ntuples`). The element type matches the array's storage type.
+The view is derived from an owning `VTKDataArray` wrapper, so the underlying
+storage stays alive as long as the view does — the owner may be dropped.
+"""
+raw_data(da::CxxWrap.CxxWrapCore.SmartPointer) = vec(VTKDataArray(da))
+
+"""
+    data(da) -> VTKDataArray{T}
+
+Owning, typed, zero-copy `(ncomponents, ntuples)` view of the array storage.
+Holds the underlying smart pointer, so it (and views derived from it, e.g.
+`vec`) stay valid after the original handle is dropped.
+"""
+data(da::CxxWrap.CxxWrapCore.SmartPointer) = VTKDataArray(da)
+
+"""
     refresh!(a::VTKDataArray)
 
 Rebuild the cached zero-copy view from the underlying VTK array and record
@@ -141,7 +162,7 @@ end
 
 function Base.setindex!(a::VTKDataArray, v, i::Int, j::Int)
     _sync!(a)
-    a.view[i, j] = v
+    return a.view[i, j] = v
 end
 
 function raw_data(a::VTKDataArray)
@@ -168,9 +189,26 @@ function Base.length(a::VTKDataArray)
     return length(a.view)
 end
 
+function array_range(
+        array::VTKDataArray;
+        component::Integer = -1,
+        finite::Bool = false
+    )
+    -1 <= component < ncomponents(array) || throw(BoundsError(0:(ncomponents(array) - 1), component))
+
+    return Tuple(
+        collect(
+            GetArrayRangeValues(
+                array.obj,
+                component,
+                finite
+            )
+        )
+    )
+end
+
 # The typed wrapper is accepted anywhere the underlying smart pointer is.
 _cp(::Type{T}, a::VTKDataArray) where {T} = _cp(T, a.obj)
-add_array!(fd, a::VTKDataArray) = add_array!(fd, a.obj)
 
 function Base.Array(a::VTKDataArray{T}) where {T}
     _sync!(a)
@@ -201,9 +239,43 @@ given number of components, initially holding zero tuples.
 function data_array(::Type{T}, ncomp::Integer = 1) where {T}
     haskey(JULIA_TO_VTK_TYPE, T) ||
         throw(ArgumentError("no VTK array type for Julia type $T"))
-    ncomp >= 1 || throw(ArgumentError(
-        "number of components must be positive, got $ncomp"))
+    ncomp >= 1 || throw(
+        ArgumentError(
+            "number of components must be positive, got $ncomp"
+        )
+    )
     _drain_vtk_deletions_if_serial()
     obj = CreateDataArray(JULIA_TO_VTK_TYPE[T], ncomp)
     return VTKDataArray{T}(obj)
+end
+
+"""
+    data_array(values::AbstractArray) -> VTKDataArray
+
+Copy a Julia vector or `components × tuples` matrix into a new VTK array. 
+"""
+function data_array(values::AbstractArray{T}) where {T}
+    ndims(values) <= 2 || throw(
+        ArgumentError(
+            "Field input must be a vector or a components × tuples zero_copy_matrix"
+        )
+    )
+
+    ncomp = ndims(values) == 1 ? 1 : size(values, 1)
+    nt = ndims(values) == 1 ? length(values) : size(values, 2)
+
+    result = data_array(T, ncomp)
+    resize!(result, nt)
+    copyto!(result.view, values)
+    return result
+end
+
+# Every point-set constructor needs the same shape checks, copy behaviour, etc.
+# Keep the shared storage policy beside the underlying array factories.
+function _array_for_storage(values::AbstractArray, storage::Symbol)
+    storage === :copy && return data_array(values)
+    storage === :adopt && throw(
+        ArgumentError("`storage = :adopt` is not yet implemented")
+    )
+    throw(ArgumentError("`storage` must be :copy or :adopt, got $(repr(storage))"))
 end

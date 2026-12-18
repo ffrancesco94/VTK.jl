@@ -2,17 +2,19 @@ using VTK
 using Test
 
 @testset "VTK.jl" begin
-    include("dataarray.jl")
-    include("smartptr.jl")
-    include("typedarray.jl")
-    include("cells.jl")
+    include("arrays.jl")
+    include("bindings_validation.jl")
+    include("construction_cells.jl")
+    include("construction_structured.jl")
+    include("fields_metadata.jl")
     include("filters.jl")
-    include("oracle.jl")
-    include("io_structured.jl")
-    include("io_multiblock.jl")
+    include("polydata.jl")
+    include("pipeline.jl")
+    include("ownership.jl")
+    include("io_xml.jl")
     include("io_cfd.jl")
     include("io_legacy.jl")
-    include("stage0_validation.jl")
     include("diagnostics.jl")
     include("concurrency.jl")
+    include("acceptance.jl")
 end

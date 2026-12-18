@@ -5,8 +5,21 @@ Julia matrices — with zero-copy views and type-stable indexing.
 
 ## The typed wrapper
 
-```julia
+```@example arrays
 using VTK
+
+dir = mktempdir()  # temporary output directory, cleaned up at exit
+
+# A small grid to hang fields on, written to disk for the examples below.
+coords = Float32[0 1 1 0 0 1 1 0; 0 0 1 1 0 0 1 1; 0 0 0 0 1 1 1 1]
+cells = [VTK.MeshCell(VTK.VTKCellTypes.VTK_HEXAHEDRON, 1:8)]
+grid = VTK.UnstructuredGrid(coords, cells)
+T = VTK.data_array(Float64, 1)
+VTK.resize!(T, 8)
+T[1, :] = [0, 1, 2, 1, 1, 2, 3, 2]  # T = x + y + z at the corners
+VTK.name!(T, "temperature")
+VTK.add_array!(VTK.point_data(grid), T)
+VTK.write_vtu(grid, joinpath(dir, "hex.vtu"))
 
 da = VTK.data_array(Float64, 3)    # 3-component Float64 array
 VTK.resize!(da, 100)               # 100 tuples
@@ -29,8 +42,8 @@ tuple `i`, matching VTK's component-fastest AOS layout.
 Field data hangs off the dataset in three buckets — point data, cell data,
 and the underlying field-data container:
 
-```julia
-grid = VTK.read_vtu("hex.vtu")  # written by the mesh tutorial
+```@example arrays
+grid = VTK.read_vtu(joinpath(dir, "hex.vtu"))  # written by the setup above
 
 pd = VTK.point_data(grid)          # vtkPointData smart pointer
 VTK.field_array_names(pd)          # ["temperature"]
@@ -55,9 +68,13 @@ Arrays obtained from VTK (e.g. `VTK.field_array`, `VTK.points_array`) are
 *discovered*: the wrapper reads the storage type from the array itself, so
 `eltype` always matches reality — and mismatches are rejected:
 
-```julia
+```@example arrays
 arr = VTK.field_array(VTK.point_data(grid), "temperature")
-VTK.VTKDataArray{Float32}(arr.obj)   # ArgumentError: stores Float64, not Float32
+try
+    VTK.VTKDataArray{Float32}(arr.obj)   # ArgumentError: stores Float64, not Float32
+catch err
+    err isa ArgumentError                # true — mismatches are rejected
+end
 ```
 
 The scalar-type maps cover every VTK numeric type (`VTK_CHAR`…`VTK_UNSIGNED_LONG_LONG`);
@@ -69,7 +86,7 @@ see the `VTK_TO_JULIA_TYPE` / `JULIA_TO_VTK_TYPE` tables in
 `resize!` changes the number of tuples; the typed wrapper refreshes its
 cached view automatically:
 
-```julia
+```@example arrays
 VTK.resize!(da, 200)
 size(da)                           # (3, 200)
 ```
@@ -93,7 +110,7 @@ pointer: `data` returns the owning `VTKDataArray` wrapper, `raw_data` a
 flat `vec` of it. Both keep the underlying storage alive for as long as
 they're referenced — the original handle may be dropped:
 
-```julia
+```@example arrays
 flat = VTK.raw_data(arr.obj)       # flat component-fastest view (owns)
 mat  = VTK.data(arr.obj)           # owning VTKDataArray (ncomp, ntuples)
 ```

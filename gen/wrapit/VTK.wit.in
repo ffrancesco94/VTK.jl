@@ -11,6 +11,7 @@ input = [
   "vtkObject.h",
   "vtkDataObject.h",
   "vtkDataSet.h",
+  "vtkCartesianGrid.h",
   "vtkPointSet.h",
   "vtkPoints.h",
   "vtkUnstructuredGrid.h",
@@ -30,6 +31,13 @@ input = [
   "vtkDataSetAttributes.h",
   "vtkPointData.h",
   "vtkCellData.h",
+  "vtkMatrix3x3.h",
+  # cell-array storage (PolyData topology + unstructured-grid cells);
+  # id/uchar arrays are vtkDataArray subclasses, so zero-copy views work
+  "vtkAbstractCellArray.h",
+  "vtkCellArray.h",
+  "vtkIdTypeArray.h",
+  "vtkUnsignedCharArray.h",
   # implicit function + filters (full vtkAlgorithm chain)
   "vtkAlgorithm.h",
   "vtkDataObjectAlgorithm.h",
@@ -44,6 +52,8 @@ input = [
   "vtkCellDataToPointData.h",
   "vtkPointDataToCellData.h",
   "vtkDataSetSurfaceFilter.h",
+  "vtkTriangleFilter.h",
+  "vtkCleanPolyData.h",
   "vtkPassInputTypeAlgorithm.h",
   "vtkArrayCalculator.h",
   "vtkGradientFilter.h",
@@ -74,6 +84,7 @@ input = [
   "vtkXMLStructuredGridReader.h",
   "vtkXMLStructuredGridWriter.h",
   # multiblock XML I/O (composite container)
+  "vtkCompositeDataSet.h",
   "vtkMultiBlockDataSet.h",
   "vtkXMLMultiBlockDataReader.h",
   "vtkXMLMultiBlockDataWriter.h",

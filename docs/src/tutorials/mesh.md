@@ -8,8 +8,10 @@ test suite's analytic oracles.
 
 A grid needs three ingredients: points, cells, and (optionally) field data.
 
-```julia
+```@example mesh
 using VTK
+
+dir = mktempdir()  # temporary output directory, cleaned up at exit
 
 # 1. Points ----------------------------------------------------------------
 pts = VTK.Points()
@@ -39,7 +41,7 @@ The mesh can be read back as plain Julia objects: `cells` returns
 `VTKBase.MeshCell`s with 1-based connectivity (WriteVTK convention), and
 `coordinates` a zero-copy typed view of the coordinates:
 
-```julia
+```@example mesh
 cs = VTK.cells(grid)
 # 1-element Vector{MeshCell}:
 #  MeshCell(VTKCellType("VTK_HEXAHEDRON", 0x0c, 8), [1, 2, 3, 4, 5, 6, 7, 8])
@@ -51,13 +53,13 @@ xy[1, 2]                       # x of point 2 → 1.0f0
 `VTK.eachcell(grid)` and `VTK.eachpoint(grid)` iterate lazily, and the
 round-trip constructor rebuilds a grid from the same plain data:
 
-```julia
+```@example mesh
 copy = VTK.UnstructuredGrid(VTK.coordinates(grid), VTK.cells(grid))
 ```
 
 ## Attaching a field
 
-```julia
+```@example mesh
 T = VTK.data_array(Float64, 1)     # new 1-component Float64 array
 VTK.resize!(T, 8)
 T[1, :] = [0, 1, 2, 1, 1, 2, 3, 2]  # T = x + y + z at the corners
@@ -70,9 +72,9 @@ type: `Float32/64`, `Int32/64`, `UInt8`, …).
 
 ## Writing
 
-```julia
-VTK.write_vtu(grid, "hex.vtu")                # zlib-compressed appended data
-VTK.write_vtu(grid, "hex_raw.vtu"; raw_appended = true)  # ReadVTK-compatible
+```@example mesh
+VTK.write_vtu(grid, joinpath(dir, "hex.vtu"))                # zlib-compressed appended data
+VTK.write_vtu(grid, joinpath(dir, "hex_raw.vtu"); raw_appended = true)  # ReadVTK-compatible
 ```
 
 The default writer output is what ParaView likes; the `raw_appended` mode is

@@ -40,8 +40,13 @@ makedocs(;
         ],
         "API reference" => "reference.md",
     ],
+    # warnonly stays on: some `public` names (filters, pipeline, multiblock)
+    # still lack docstrings, and missing-doc warnings should not fail the build.
     warnonly = true,
-    doctest = false,  # VTK needs the compiled wrapper; examples are illustrative
+    # Examples are executable: tutorial/getting-started snippets use @example
+    # blocks and run against the loaded wrapper (VTK_julia_jll by default,
+    # VTKJL_LIB for a local build).
+    doctest = true,
 )
 
 # Deployment (gh-pages) is opt-in so local builds never push:

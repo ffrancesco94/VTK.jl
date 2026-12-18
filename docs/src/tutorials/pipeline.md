@@ -6,10 +6,19 @@ smallest realistic VTK.jl pipeline. Everything below is runnable as-is
 
 ## 1. Read the mesh and look around
 
-```julia
+```@example pipeline
 using VTK
 
-grid = VTK.read_vtu("case.vtu")     # owning handle; stays alive while you use it
+dir = mktempdir()  # temporary output directory, cleaned up at exit
+
+# Create the input file used below.
+coords = Float32[0 1 1 0 0 1 1 0; 0 0 1 1 0 0 1 1; 0 0 0 0 1 1 1 1]
+cells = [VTK.MeshCell(VTK.VTKCellTypes.VTK_HEXAHEDRON, 1:8)]
+seed = VTK.UnstructuredGrid(coords, cells)
+VTK.point_data(seed)["p"] = Float32.(0:7)
+VTK.write_vtu(seed, joinpath(dir, "case.vtu"))
+
+grid = VTK.read_vtu(joinpath(dir, "case.vtu"))  # owning handle; stays alive while you use it
 VTK.npoints(grid), VTK.ncells(grid)
 
 # What fields are on the points / cells?
@@ -29,7 +38,7 @@ directly by VTK's memory. Indexing `p[1, i]` reads the pressure at point
 `slice` cuts a grid with an implicit plane and returns the cut surface as
 poly data:
 
-```julia
+```@example pipeline
 plane = VTK.plane((0.5, 0.0, 0.0),   # origin: x = 0.5
                   (1.0, 0.0, 0.0))   # normal: along x
 surf = VTK.slice(grid, plane)        # vtkPolyData
@@ -39,7 +48,7 @@ VTK.npoints(surf), VTK.ncells(surf)
 The slice inherits the input's point data — the pressure field is already
 there:
 
-```julia
+```@example pipeline
 sp = VTK.field_array(VTK.point_data(surf), "p")
 ```
 
@@ -49,21 +58,34 @@ See the [filter pipelines](filters.md) tutorial.
 
 ## 3. Write the result
 
-```julia
-VTK.write_vtp(surf, "slice_x05.vtp")   # zlib-compressed, ParaView-ready
+```@example pipeline
+VTK.write_vtp(surf, joinpath(dir, "slice_x05.vtp"))   # zlib-compressed, ParaView-ready
 ```
 
 Or keep it in a multiblock together with the original mesh:
 
-```julia
+```@example pipeline
 mb = VTK.MultiBlockDataSet(2)
-VTK.set_block!(mb, 1, grid)
-VTK.set_block!(mb, 2, surf)
-VTK.write_vtm(mb, "case_with_slice.vtm")   # writes .vtm + sidecar files
+VTK.set_block!(mb, 1, grid; name = "volume")
+VTK.set_block!(mb, 2, surf; name = "cut")
+VTK.write_vtm(mb, joinpath(dir, "case_with_slice.vtm"))  # writes .vtm + sidecars
 ```
 
-Reading multiblock back: `mb = VTK.read_vtm("case_with_slice.vtm")`, then
-`VTK.block(mb, i)` returns each block downcast to its concrete type.
+Reading multiblock back: `mb = VTK.read_vtm(joinpath(dir, "case_with_slice.vtm"))`.
+Blocks are addressable by index, by name, or by a mixed path, and
+`VTK.eachleaf` walks the whole tree depth-first:
+
+```@example pipeline
+mb = VTK.read_vtm(joinpath(dir, "case_with_slice.vtm"))
+VTK.block(mb, 1)                 # block 1, downcast to its concrete type
+VTK.block(mb, "cut")             # named lookup
+mb["volume"]                     # dictionary-like getindex
+VTK.npoints(mb["cut"])
+
+for leaf in VTK.eachleaf(mb)     # (indices = (2,), names = ("cut",), block = ...)
+    println(leaf.indices, " ", leaf.names, " -> ", VTK.npoints(leaf.block), " points")
+end
+```
 
 ## 4. Interop with the pure-Julia ecosystem
 
@@ -77,11 +99,10 @@ Reading multiblock back: `mb = VTK.read_vtm("case_with_slice.vtm")`, then
 
 ## Recap
 
-```julia
-using VTK
-grid = VTK.read_vtu("case.vtu")
+```@example pipeline
+grid = VTK.read_vtu(joinpath(dir, "case.vtu"))
 surf = VTK.slice(grid, VTK.plane((0.5, 0, 0), (1, 0, 0)))
-VTK.write_vtp(surf, "slice_x05.vtp")
+VTK.write_vtp(surf, joinpath(dir, "slice_x05.vtp"))
 ```
 
 Three lines: read → filter → write. To wrap a new filter so it joins this

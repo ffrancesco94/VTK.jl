@@ -18,8 +18,27 @@ workflow changes.
   `src/generated_methods.jl`, smart-pointer overloads that forward to the
   raw-pointer bindings through `_cp`; regenerate it after binding changes.
   The legacy hand-written CMake wrapper was removed 2026-10-29.
-- Test counts: **455/455 serial**, **457/457** with `JULIA_NUM_THREADS=4` and
+- Test counts: **996/996 serial**, **998/998** with `JULIA_NUM_THREADS=4` and
   `--gcthreads=2` (the two extra assertions exercise multithread-only drains).
+  The suite ends with the Stage 1 acceptance gate (`test/acceptance.jl`):
+  public-API-only end-to-end workflows, no user-level `_cp`.
+- Docs: main-page snippets are executable `@example` blocks and
+  `docs/make.jl` runs with `doctest = true` (build locally with
+  `julia --project=docs docs/make.jl`; `VTKJL_LIB` selects the local wrapper,
+  otherwise the published `VTK_julia_jll` is used). `warnonly = true` stays on
+  because some `public` names still lack docstrings. Note the CI split:
+  branch/PR **test** CI builds the wrapper and exports `VTKJL_LIB` (same as
+  local dev), while the **Documenter** workflow uses the published JLL — docs
+  examples that need wrapper features newer than the last release tag (e.g.
+  the `GetBlockName`/`SetBlockName` shim) only pass once the next
+  `VTK_julia_jll` is registered.
+- Multiblock navigation lives in `src/multiblock.jl` (`block` by index/name/
+  mixed path, `eachleaf`, `getindex`/`haskey`/`keys` sugar; two-arg `getindex`
+  never conflicts with CxxWrap's one-arg smart-pointer dereference) and the
+  bounded tree `show` in `src/display.jl`. Built-in format registration for
+  `Reader`/`Writer`/`load`/`save` happens in `_register_builtin_formats!()`
+  called from `src/VTK.jl` after all includes (it needs `read_ensight`/
+  `read_cgns` from `temporal.jl`).
 - WrapIt is built **from source** from upstream `grasph/wrapit` (main), not
   from WrapIt_jll; see `gen/wrapit/wrapit_src.jl`. `VTKJL_WRAPIT_REPO` and
   `VTKJL_WRAPIT_REF` override the source; changing either triggers a rebuild.
@@ -58,6 +77,12 @@ workflow changes.
   branches/tags). The publish workflow also drops the not-yet-registered
   `VTK_julia_jll` compat bound for the `VTKJL_LIB` test run only (restored
   via trap), since the resolver cannot satisfy it before the JLL registers.
+- **CxxWrap maps C++ `long long` to its own `CxxLongLong` Julia type, not
+  `Int64`** — a zero-copy view of a `vtkIdTypeArray` would silently convert
+  (copy) when stored in the `VTKDataArray{T}` wrapper. The shim's zero-copy
+  workers remap `long long`/`unsigned long long` to `long`/`unsigned long`
+  (Int64/UInt64 on LP64) so views stay aliased; keep that mapping if the
+  workers change.
 - **Never destroy VTK smart pointers directly in finalizers.** The specialized
   CxxWrap finalizer queues them; serial high-level calls drain automatically,
   while multithreaded/raw batches need `drain_vtk_deletions(force=true)` at a
