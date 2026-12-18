@@ -10,10 +10,20 @@ VTKBase = "4004b06d-e244-455f-a6ce-a5f9919cc534"
 VTK_jll = "74d5c060-2aa8-5f16-b7f5-964146ffbc58"
 VTK_julia_jll = "e6de34d9-af95-50c5-84a2-340162b313bf"
 
+[weakdeps]
+GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
+Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
+
+[extensions]
+VTKGeometryBasicsExt = "GeometryBasics"
+VTKMakieExt = ["Makie", "GeometryBasics"]
+
 [compat]
 CxxWrap = "0.17.5"
+GeometryBasics = "0.5"
 Libdl = "1"
+Makie = "0.24"
 VTKBase = "1"
 VTK_jll = "9.7.1"
-VTK_julia_jll = "0.2.0"
+VTK_julia_jll = "0.1, 0.2.0"
 julia = "1.11"
