@@ -6,11 +6,23 @@ mutable struct Pipeline{A}
     progress_observer::Any
 end
 
+"""
+    Pipeline(algorithm)
 
+Persistent pipeline with associated `PipelineProgressObserver`. Contains an `algorithm`, `PipelineProgressObserver` and
+one or several `inputs`. 
+"""
 function Pipeline(algorithm)
     observer = PipelineProgressObserver_new(algorithm)
     return Pipeline(algorithm, Any[], observer)
 end
+
+"""
+    pipeline(algorithm)
+
+Persistent pipeline with associated `PipelineProgressObserver`. Contains an `algorithm`, `PipelineProgressObserver` and
+one or several `inputs`. 
+"""
 pipeline(algorithm) = Pipeline(algorithm)
 
 function _port_number(port::Integer, count::Integer, kind::String)
@@ -18,6 +30,11 @@ function _port_number(port::Integer, count::Integer, kind::String)
     return Int(port - 1)
 end
 
+""" 
+    set_input!(p::Pipeline, data, port)
+
+Set `data` as an input of `p` at port `port`. 
+"""
 function set_input!(
         p::Pipeline,
         data::VTKSmartPointer{<:vtkDataObject};
@@ -29,6 +46,12 @@ function set_input!(
     return p
 end
 
+
+""" 
+    connect!(p, upstream; input_port, output_port, append) 
+
+Connect the `output_port`of `upstream` to the `input_port` of `p`. If `p` has multiple inputs, use `append`. 
+"""
 function connect!(
         p::Pipeline,
         upstream::Pipeline;
@@ -49,6 +72,11 @@ function connect!(
     return p
 end
 
+""" 
+    set_input!(p, upstream; port, output_port, append) 
+
+Connect the `output_port`of `upstream` to the `port` of `p`. If `p` has multiple inputs, use `append`. 
+"""
 set_input!(
     p::Pipeline,
     upstream::Pipeline;
@@ -63,8 +91,18 @@ set_input!(
     append = append
 )
 
+""" 
+    noutputs(p::Pipeline) -> Integer 
+
+Return the number of outputs of `p`. 
+"""
 noutputs(p::Pipeline) = Int(GetNumberOfOutputPorts(p.algorithm))
 
+""" 
+    output(p::Pipeline, port::Integer; copy::Bool = false) 
+
+Return the output of `p` at port `port`. If `copy` is `true`, deepcopy it. 
+"""
 function output(p::Pipeline, port::Integer = 1; copy::Bool = false)
     native_port = _port_number(port, noutputs(p), "output")
     _drain_vtk_deletions_if_serial()
@@ -79,16 +117,36 @@ function output(p::Pipeline, port::Integer = 1; copy::Bool = false)
     return downcast(result)
 end
 
+"""
+    outputs(p::Pipeline, copy::Bool = false)
+
+Return all outputs of `p` at all ports. If `copy` is `true`, deepcopy them. 
+"""
 outputs(p::Pipeline; copy::Bool = false) = map(i -> output(p, i; copy = copy), 1:noutputs(p))
 
+""" 
+    progress(p::Pipeline) -> Float64 
+
+Return the precentage of progress of `p`. 
+"""
 progress(p::Pipeline) = p.progress_observer === nothing ? 0.0 : Float64(GetObservedProgress(p.progress_observer))
 
+""" 
+    cancel!(p::Pipeline) -> PipelineProgressObserver 
+
+Cancel `p`. 
+"""
 function cancel!(p::Pipeline)
     p.progress_observer === nothing && return p
     RequestPipelineCancellation(p.progress_observer)
     return p
 end
 
+""" 
+    VTKCancelledError 
+
+Wrapper around an error raised by VTK when a pipeline dies. 
+"""
 struct VTKCancelledError <: Exception
     message::String
 end

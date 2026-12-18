@@ -189,6 +189,11 @@ function Base.length(a::VTKDataArray)
     return length(a.view)
 end
 
+"""
+    array_range(array; component, finite) 
+
+Return the range of an array as a Tuple, whether it is finite or not. Optionally of a single component. 
+"""
 function array_range(
         array::VTKDataArray;
         component::Integer = -1,

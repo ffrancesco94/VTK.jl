@@ -284,6 +284,13 @@ function _attribute_association(grid, association::Symbol)
     return _association_view(grid, association)
 end
 
+"""
+    activate!(grid, name; association, attribute)
+
+Activate array `name` in `grid` for processing. Optionally pass the
+association (`:point`, `:cell`, etc.) and attribute (`:scalars`,
+`:vectors`, `:normals`, `:tcoords` or `:tensors`).
+"""
 function activate!(
         grid::VTKSmartPointer{<:vtkDataSet},
         name::AbstractString;
@@ -304,15 +311,26 @@ end
 
 """
     activate_point_data!(grid, name)
-    activate_cell_data!(grid, name)
 
 Mark a field-data array as the active scalar for filters like `contour`.
 """
 activate_point_data!(grid, name) =
     activate!(grid, name; association = :point, attribute = :scalars)
+
+""" 
+    activate_cell_data!(grid, name)
+
+Mark a field-data array as the active scalar for filters like `contour`.
+"""
 activate_cell_data!(grid, name) =
     activate!(grid, name; association = :cell, attribute = :scalars)
 
+""" 
+    active_array(grid; association, attribute) 
+
+Return the active array for processing of `grid`. `association` is `:point` or `cell`. 
+Attribute is `:scalars`, `:vectors`, `:normals`, `:tcoords` or `:tensors`.
+"""
 function active_array(
         grid::VTKSmartPointer{<:vtkDataSet};
         association::Symbol = :point,

@@ -3,7 +3,7 @@ using Documenter, DocumenterVitepress
 using VTK
 
 makedocs(;
-    modules = [VTK],
+    modules = [VTK, VTKBase],
     authors = "Francesco",
     repo = "https://github.com/ffrancesco94/VTK.jl",
     sitename = "VTK.jl",
@@ -58,10 +58,12 @@ if get(ENV, "DOCS_DEPLOY", "false") == "true"
         push_preview = true,
     )
 else
-    println("""
-    Site rendered into docs/build/1/ (VitePress runs automatically during
-    makedocs when node/npm are available). Serve locally with:
-        cd docs && npm run docs:dev
-    or open docs/build/1/index.html directly.
-    """)
+    println(
+        """
+        Site rendered into docs/build/1/ (VitePress runs automatically during
+        makedocs when node/npm are available). Serve locally with:
+            cd docs && npm run docs:dev
+        or open docs/build/1/index.html directly.
+        """
+    )
 end

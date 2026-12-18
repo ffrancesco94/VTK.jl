@@ -1,5 +1,10 @@
 # multiblock.jl — multiblock dataset construction and block access.
 
+"""
+    nblocks(mb) 
+
+Return the number of blocks in a vtkMultiBlockDataSet. 
+"""
 nblocks(mb) = GetNumberOfBlocks(mb)
 
 """
@@ -66,6 +71,11 @@ function _collect_leaves!(out, mb, indices = (), names = ())
     return out
 end
 
+""" 
+    eachleaf(mb)
+
+Return a generator over all the (sub)blocks (leaves) of a vtkMultiBlockDataSet. 
+"""
 function eachleaf(mb)
     entries = _collect_leaves!(NamedTuple[], mb)
     return (entry for entry in entries)
@@ -119,6 +129,12 @@ function block_name(mb, i::Integer)
     return isempty(value) ? nothing : value
 end
 
+
+"""
+    MultiBlockDataSet(n)
+
+Construct a vtkMultiBlockDataSet with `n` blocks. 
+"""
 function MultiBlockDataSet(n::Integer)
     n >= 0 || throw(ArgumentError("number of blocks must be nonnegative, got $n"))
     _drain_vtk_deletions_if_serial()

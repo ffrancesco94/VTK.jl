@@ -35,6 +35,13 @@ function UnstructuredGrid(
     return grid
 end
 
+"""
+    PolyData(values::AbstractMatrix; verts, lines, polys, strips, storage::Symbol) -> vtkPolyData
+
+Build a vtkPolyData based on a matrix of `values`; optionally include a tuple
+of vertices, lines, polygons or triangle strips.
+`storage` can only be `:copy` for now. 
+"""
 function PolyData(
         values::AbstractMatrix{<:Real};
         verts = (), lines = (), polys = (), strips = (),

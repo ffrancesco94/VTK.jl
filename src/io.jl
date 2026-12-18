@@ -104,20 +104,60 @@ function _format_handler(path, operation::Symbol)
     return callback
 end
 
+"""
+    Reader(path; kwargs...) 
+
+Given a `path`, return the reader for its format (based on file extension). 
+"""
 function Reader(path; kwargs...)
     return Reader(String(path), _format_handler(path, :read), values(kwargs))
 end
 
+"""
+    Writer(path; kwargs...) 
+
+Given a destination `path`, return the writer for its format (based on file extension). 
+"""
 function Writer(path; kwargs...)
     return Writer(String(path), _format_handler(path, :write), values(kwargs))
 end
 
+""" 
+    read(reader::Reader) 
+
+read a dataset with reader `reader`. 
+"""
 read(reader::Reader) = reader.callback(reader.path; reader.options...)
+
+""" 
+    save(writer::Writer, data) 
+
+Save `data` with `writer`. 
+"""
 save(writer::Writer, data) = writer.callback(data, writer.path; writer.options...)
 
+""" 
+    load(path, kwargs...)
+
+Read the dataset at `path` by calling the approriate `Reader` based on the extension. Highest-level entry point. 
+"""
 load(path; kwargs...) = read(Reader(path; kwargs...))
+
+
+""" 
+    save(data, path; kwargs...) 
+
+Save `data` at `path` with a writer based on the file extension. Highest-level writing API. 
+"""
 save(data, path; kwargs...) = save(Writer(path; kwargs...), data)
 
+
+""" 
+    register_format!(extension::AbstractString; reader, writer, replace)
+
+Entry-point for package developers to add their formats to VTK.jl. Providing a
+reader and a writer, they can add a format for I/O with VTK.jl
+"""
 function register_format!(
         extension::AbstractString;
         reader = nothing,

@@ -1,6 +1,17 @@
 # metadata.jl — dataset cardinality and geometric metadata.
 
+"""
+    ncells(grid) -> Integer 
+
+Return the number of cells in a dataset. 
+"""
 ncells(grid) = GetNumberOfCells(grid)
+
+"""
+    npoints(grid) -> Integer 
+
+Return the number of points in a dataset. 
+"""
 npoints(grid) = GetNumberOfPoints(grid)
 
 """

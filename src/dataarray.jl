@@ -11,7 +11,18 @@ ncomponents(da) = GetNumberOfComponents(da)
 Base.size(da::VTKSmartPointer{<:vtkDataArray}) = (ncomponents(da), ntuples(da))
 Base.length(da::VTKSmartPointer{<:vtkDataArray}) = ncomponents(da) * ntuples(da)
 
+"""
+    name(da)
+
+Return the name of a vtkDataArray. 
+"""
 name(da) = GetArrayName(da)
+
+"""
+    name!(da, s)
+
+Sets the name of a vtkDataArray to `s`.
+"""
 name!(da, s) = SetArrayName(da, String(s))
 
 """

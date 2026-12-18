@@ -230,6 +230,17 @@ Keywords:
     end
 end
 
+"""
+    cell_to_point(grid; pass_data=false, arrays=nothing) -> vtkDataObject
+    point_to_cell(grid; pass_data=false, arrays=nothing) -> vtkDataObject
+
+Interpolate cell data to points and vice versa. The output type matches the
+input grid type.
+
+Keywords:
+- `pass_data`: pass the input field data through to the output (default false)
+- `arrays`: process only these arrays (default all). Disables `ProcessAllArrays`.
+"""
 @vtk_filter point_to_cell(
     grid, PointDataToCellData → pass_through;
     pass_data = false, arrays = nothing
