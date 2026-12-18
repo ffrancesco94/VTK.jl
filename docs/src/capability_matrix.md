@@ -1,7 +1,7 @@
 # Capability matrix
 
 This page tracks VTK.jl's current feature coverage at four different layers.
-It is a manually maintained snapshot of the repository on **2026-12-17**
+It is a manually maintained snapshot of the repository on **2026-12-18**
 (Stage 1 complete except the deferred `:adopt` storage mode), not
 a claim of PyVista feature parity.
 
@@ -47,6 +47,7 @@ documentation. The follow-up plan is in
 | RectilinearGrid construction | ✅ | ✅ | ✅ | ✅ | `RectilinearGrid(x, y, z; storage = :copy)` with validated real vectors; round-trip tested. |
 | StructuredGrid construction | ✅ | ✅ | ✅ | ✅ | `StructuredGrid(points, dims; storage = :copy)` with dimension validation; round-trip tested. |
 | Cell/point iterators and VTKBase `MeshCell` conversion | ✅ | ✅ | ✅ | ✅ | `cell(s)`, `eachcell`, `eachpoint`, `coordinates`, and WriteVTK-compatible connectivity. High-order/polyhedral conveniences remain limited. |
+| PolyData topology storage (`vtkCellArray` offsets/connectivity) | ✅ | ✅ | ✅ | ◐ | `poly_connectivity(pd, :verts/:lines/:polys/:strips)` returns zero-copy 0-based `Int64` views kept alive independently of the dataset handle; write-through and GC-retention tested. `vtkIdTypeArray`/`vtkUnsignedCharArray` are registered `vtkDataArray` types with the same zero-copy path. |
 | Bounds, center, dimensions, extent, origin, spacing, ranges | ✅ | ✅ | ✅ | ✅ | `bounds`, `center`, `npoints`/`ncells`, `dimensions`/`extent` (structured grids), `origin`/`spacing`/`direction` (image data), `array_range`; tested for image, rectilinear, and structured grids. |
 | Point/cell/general field data and active attributes | ✅ | ✅ | ✅ | ✅ | `point_data`/`cell_data`/`field_data` are `DataAssociation` dictionaries (`grid["name"]`, `haskey`, `keys`, `setindex!`); all five active attribute kinds via `activate!`/`active_array`. Nonnumeric arrays fail deliberately in numeric accessors. |
 | Downcast, null handling, and shallow/deep copy | ✅ | ◐ | ✅ | ✅ | Hierarchy-aware downcast covers six registered types, returns an owning generic fallback, and reports null/invalid forced downcasts deliberately. Deep-copy snapshots are exposed mainly through temporal readers. |
@@ -83,7 +84,9 @@ documentation. The follow-up plan is in
 | Persistent/lazy pipelines, connections, and ports | ✅ | ✅ | ✅ | ✅ | `Pipeline`/`pipeline` with `set_input!`/`connect!` (data, algorithms, ports), `update!`, `output(s)` with `copy = true` snapshots, `progress`, and cooperative `cancel!`; eager `@vtk_filter` wrappers run through the same layer. |
 | General geometry sources beyond lines | — | — | — | — | Add sphere, box/cube, plane, cylinder, cone, arrow, point-cloud, and structured sources. |
 | Transforms, connectivity, extraction, cleanup, and merging | — | — | — | — | Add translate/rotate/scale/reflect, feature edges, connected regions, point/cell subsets, clean/merge, append, and triangulation. |
-| Surface processing and analysis | — | — | — | — | Add normals, smoothing, decimation, subdivision, shrink, extrusion, tube/glyph, cell sizes/quality, integration, and warp. |
+| Triangulation (`vtkTriangleFilter`) | ✅ | ✅ | ✅ | ◐ | `triangulate(grid) -> vtkPolyData` tessellates quads/n-gons/strips into triangles (oracles: quad→2, strip→2, hex surface→12). | 
+| Clean / coincident-point merging (`vtkCleanPolyData`) | ✅ | ✅ | ✅ | ◐ | `clean(grid; tolerance, absolute_tolerance, tolerance_is_absolute, convert_*)` merges duplicate points and collapses degenerate cells. |
+| Surface processing and analysis | ◐ | ◐ | ◐ | — | Triangulate/clean landed; normals, smoothing, decimation, subdivision, shrink, extrusion, tube/glyph, cell sizes/quality, integration, and warp remain. |
 
 ## Composite and temporal data
 
@@ -101,7 +104,7 @@ documentation. The follow-up plan is in
 |---|:---:|:---:|:---:|:---:|---|
 | Native Julia plotting with Makie | N/A | — | — | — | Preferred plotting direction. Start with GeometryBasics conversion and optional Makie recipes; add static/interactive backends and off-screen tests. |
 | Native VTK rendering bindings | — | — | — | — | No renderer/window/actor/mapper/camera classes are wrapped. Deferred while Makie is the preferred path; reconsider only for capabilities Makie cannot provide. |
-| GeometryBasics conversion | N/A | — | — | — | Practical first interoperability target for Makie: points, lines, faces, and field arrays. Define copy/ownership and mixed-cell/tessellation rules. |
+| GeometryBasics conversion | N/A | ◐ | ◐ | — | Stage 2 C++ primitives are wrapped and tested: zero-copy PolyData connectivity (`poly_connectivity`), tessellation (`triangulate`), point merging (`clean`) on top of `coordinates`/field arrays. The GeometryBasics/Makie conversion itself lands as a Stage 2 package extension; copy-vs-zero-copy and mixed-cell rules still to be defined there. |
 | Meshes.jl conversion | N/A | — | — | — | Complementary to GeometryBasics, not a strict Makie prerequisite. Requires a target representation for mixed-cell grids. |
 | Tables.jl and tabular results | N/A | — | — | — | Field/probe arrays can get a Tables.jl adapter early; native VTK table round trips also require `vtkTable` wrapping. |
 | ReadVTK/WriteVTK interoperability | N/A | ✅ | ✅ | ✅ | VTKBase cells and coordinate arrays support direct WriteVTK use; independent file oracles run in both directions where formats permit. |

@@ -32,6 +32,12 @@ input = [
   "vtkPointData.h",
   "vtkCellData.h",
   "vtkMatrix3x3.h",
+  # cell-array storage (PolyData topology + unstructured-grid cells);
+  # id/uchar arrays are vtkDataArray subclasses, so zero-copy views work
+  "vtkAbstractCellArray.h",
+  "vtkCellArray.h",
+  "vtkIdTypeArray.h",
+  "vtkUnsignedCharArray.h",
   # implicit function + filters (full vtkAlgorithm chain)
   "vtkAlgorithm.h",
   "vtkDataObjectAlgorithm.h",
@@ -46,6 +52,8 @@ input = [
   "vtkCellDataToPointData.h",
   "vtkPointDataToCellData.h",
   "vtkDataSetSurfaceFilter.h",
+  "vtkTriangleFilter.h",
+  "vtkCleanPolyData.h",
   "vtkPassInputTypeAlgorithm.h",
   "vtkArrayCalculator.h",
   "vtkGradientFilter.h",

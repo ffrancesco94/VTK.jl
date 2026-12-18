@@ -43,6 +43,34 @@ All cells of the grid as VTKBase `MeshCell`s, directly consumable by
 cells(grid) = [cell(grid, i) for i in 1:ncells(grid)]
 
 """
+    poly_connectivity(pd, topology::Symbol) -> (offsets, connectivity)
+
+Zero-copy views of one PolyData topology's storage, where `topology` is one
+of `:verts`, `:lines`, `:polys`, `:strips`. Returns the VTK-native 0-based
+`offsets` and `connectivity` as `Vector{Int64}` views that keep the
+underlying VTK storage alive even if `pd` is dropped (add 1 for Julia
+1-based indexing when feeding e.g. GeometryBasics). An empty topology
+yields two empty `Int64` vectors. Writes through the views modify the VTK
+storage; note that `vtkPolyData` caches its cell links, so call
+`BuildCells(pd)` before reading such edits back through `cell`/`cells`.
+"""
+function poly_connectivity(pd::VTKSmartPointer{<:vtkPolyData}, topology::Symbol)
+    getter = topology === :verts ? GetVertsOwned :
+             topology === :lines ? GetLinesOwned :
+             topology === :polys ? GetPolysOwned :
+             topology === :strips ? GetStripsOwned :
+             throw(ArgumentError(
+                 "topology must be one of :verts, :lines, :polys, :strips; " *
+                 "got $(repr(topology))"
+             ))
+    cell_array = getter(pd)
+    offsets = _as_dataarray_sp(GetCellArrayOffsetsOwned(cell_array))
+    connectivity = _as_dataarray_sp(GetCellArrayConnectivityOwned(cell_array))
+    GetNumberOfTuples(connectivity) == 0 && return Int64[], Int64[]
+    return raw_data(offsets), raw_data(connectivity)
+end
+
+"""
     eachcell(grid)
 
 Lazily iterate over the cells of `grid` as `MeshCell`s.

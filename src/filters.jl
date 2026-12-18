@@ -281,6 +281,49 @@ External surface of a dataset as polydata.
 end
 
 """
+    triangulate(grid) -> vtkPolyData
+
+Triangulate every polygonal cell (quads, n-gons, triangle strips) of a
+polydata input into triangles — the tessellation GeometryBasics/Makie-style
+consumers expect. Points and field data pass through unchanged.
+
+# Example
+
+```julia
+tris = VTK.triangulate(VTK.extract_surface(grid))
+```
+"""
+@vtk_filter triangulate(grid, TriangleFilter → vtkPolyData) begin
+    # no extra configuration
+end
+
+"""
+    clean(grid; tolerance=nothing, absolute_tolerance=nothing, ...) -> vtkPolyData
+
+Merge coincident points and drop degenerate cells. `tolerance` is a
+fraction of the bounding-box diagonal (default 0, i.e. exact matches only);
+use `absolute_tolerance` with `tolerance_is_absolute=true` for an absolute
+distance instead. The `convert_*` keywords additionally collapse degenerate
+lines/polys/strips into lower-dimensional cells.
+"""
+@vtk_filter clean(
+    grid, CleanPolyData → vtkPolyData;
+    tolerance = nothing,
+    absolute_tolerance = nothing,
+    tolerance_is_absolute = nothing,
+    convert_lines_to_points = nothing,
+    convert_polys_to_lines = nothing,
+    convert_strips_to_polys = nothing
+) begin
+    tolerance !== nothing && SetTolerance(f, Float64(tolerance))
+    absolute_tolerance !== nothing && SetAbsoluteTolerance(f, Float64(absolute_tolerance))
+    tolerance_is_absolute !== nothing && SetToleranceIsAbsolute(f, tolerance_is_absolute ? 1 : 0)
+    convert_lines_to_points !== nothing && SetConvertLinesToPoints(f, convert_lines_to_points ? 1 : 0)
+    convert_polys_to_lines !== nothing && SetConvertPolysToLines(f, convert_polys_to_lines ? 1 : 0)
+    convert_strips_to_polys !== nothing && SetConvertStripsToPolys(f, convert_strips_to_polys ? 1 : 0)
+end
+
+"""
     calculator(grid; scalars, expression, result="result") -> vtkDataObject
 
 Evaluate a mathematical expression on field data arrays. Variables are

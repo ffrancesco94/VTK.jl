@@ -50,6 +50,8 @@ _asdataarray_upcast(p) = upcast_dataarray(CxxWrap.CxxWrapCore.ConstCxxRef(p))
 _as_dataarray_sp(p::SP{vtkDoubleArray}) = _asdataarray_upcast(p)
 _as_dataarray_sp(p::SP{vtkFloatArray}) = _asdataarray_upcast(p)
 _as_dataarray_sp(p::SP{vtkIntArray}) = _asdataarray_upcast(p)
+_as_dataarray_sp(p::SP{vtkIdTypeArray}) = _asdataarray_upcast(p)
+_as_dataarray_sp(p::SP{vtkUnsignedCharArray}) = _asdataarray_upcast(p)
 
 """
     scalar_type(da) -> Type

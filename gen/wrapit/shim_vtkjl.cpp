@@ -357,9 +357,20 @@ template <typename T> vtkSmartPointer<T> take_ref(T *raw) {
 // for an (ncomponents, ntuples) matrix. The arrays are created directly at
 // the target dimensionality so they are plain Array objects (not the
 // immutable wrapper types that Julia's reshape/reinterpret produce).
+//
+// CxxWrap maps C++ `long long` to its own CxxLongLong Julia type, not Int64,
+// so a view of an id-type array would convert (copy) when stored in the
+// VTKDataArray{T} wrapper. Map 64-bit C++ integer types to
+// long/unsigned long (which map to Int64/UInt64 on LP64, matching
+// VTK_TO_JULIA_TYPE) so the views stay zero-copy.
+template <typename V>
+using JuliaValueT = std::conditional_t<
+    std::is_same_v<V, long long>, long,
+    std::conditional_t<std::is_same_v<V, unsigned long long>, unsigned long, V>>;
+
 struct ZeroCopyDataWorker {
   template <typename ArrayT> void operator()(ArrayT *arr, jl_value_t *&out) {
-    using V = std::remove_const_t<typename ArrayT::ValueType>;
+    using V = JuliaValueT<std::remove_const_t<typename ArrayT::ValueType>>;
     const jlcxx::cxxint_t n = static_cast<jlcxx::cxxint_t>(
         arr->GetNumberOfComponents() * arr->GetNumberOfTuples());
     V *ptr = static_cast<V *>(arr->GetVoidPointer(0));
@@ -372,7 +383,7 @@ struct ZeroCopyDataWorker {
 
 struct ZeroCopyMatrixWorker {
   template <typename ArrayT> void operator()(ArrayT *arr, jl_value_t *&out) {
-    using V = std::remove_const_t<typename ArrayT::ValueType>;
+    using V = JuliaValueT<std::remove_const_t<typename ArrayT::ValueType>>;
     const jlcxx::cxxint_t ncomp =
         static_cast<jlcxx::cxxint_t>(arr->GetNumberOfComponents());
     const jlcxx::cxxint_t nt =
@@ -490,6 +501,12 @@ void register_shim_methods(jlcxx::Module &mod) {
     return vtkSmartPointer<vtkDataArray>(p);
   });
   mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkIntArray> &p) {
+    return vtkSmartPointer<vtkDataArray>(p);
+  });
+  mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkIdTypeArray> &p) {
+    return vtkSmartPointer<vtkDataArray>(p);
+  });
+  mod.method("upcast_dataarray", [](const vtkSmartPointer<vtkUnsignedCharArray> &p) {
     return vtkSmartPointer<vtkDataArray>(p);
   });
   mod.method("DrainVTKDeletions", []() { return drain_deferred_deletions(); });
@@ -1117,4 +1134,35 @@ mod.method("SetUnstructuredGridCells",
                  MakeCellArray(offsetsValues, connectivityValues);
              grid->SetCells(types, cells);
            });
+
+  // ---- PolyData topology: owned cell-array handles ----
+  // The WrapIt-generated GetVerts/GetLines/GetPolys/GetStrips return raw
+  // non-owning pointers; the *Owned variants take_ref so Julia can hold them
+  // safely, and expose the offsets/connectivity arrays for zero-copy views.
+  mod.method("GetVertsOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetVertsOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetVerts());
+  });
+  mod.method("GetLinesOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetLinesOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetLines());
+  });
+  mod.method("GetPolysOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetPolysOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetPolys());
+  });
+  mod.method("GetStripsOwned", [](vtkPolyData *p) {
+    if (p == nullptr) throw std::runtime_error("GetStripsOwned: null polydata");
+    return take_ref<vtkCellArray>(p->GetStrips());
+  });
+  mod.method("GetCellArrayOffsetsOwned", [](vtkCellArray *c) {
+    if (c == nullptr) throw std::runtime_error("GetCellArrayOffsetsOwned: null cell array");
+    return take_ref<vtkIdTypeArray>(
+        vtkIdTypeArray::SafeDownCast(c->GetOffsetsArray()));
+  });
+  mod.method("GetCellArrayConnectivityOwned", [](vtkCellArray *c) {
+    if (c == nullptr) throw std::runtime_error("GetCellArrayConnectivityOwned: null cell array");
+    return take_ref<vtkIdTypeArray>(
+        vtkIdTypeArray::SafeDownCast(c->GetConnectivityArray()));
+  });
 }

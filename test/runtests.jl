@@ -8,6 +8,7 @@ using Test
     include("construction_structured.jl")
     include("fields_metadata.jl")
     include("filters.jl")
+    include("polydata.jl")
     include("pipeline.jl")
     include("ownership.jl")
     include("io_xml.jl")

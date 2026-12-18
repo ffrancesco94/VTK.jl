@@ -18,7 +18,7 @@ workflow changes.
   `src/generated_methods.jl`, smart-pointer overloads that forward to the
   raw-pointer bindings through `_cp`; regenerate it after binding changes.
   The legacy hand-written CMake wrapper was removed 2026-10-29.
-- Test counts: **950/950 serial**, **952/952** with `JULIA_NUM_THREADS=4` and
+- Test counts: **996/996 serial**, **998/998** with `JULIA_NUM_THREADS=4` and
   `--gcthreads=2` (the two extra assertions exercise multithread-only drains).
   The suite ends with the Stage 1 acceptance gate (`test/acceptance.jl`):
   public-API-only end-to-end workflows, no user-level `_cp`.
@@ -77,6 +77,12 @@ workflow changes.
   branches/tags). The publish workflow also drops the not-yet-registered
   `VTK_julia_jll` compat bound for the `VTKJL_LIB` test run only (restored
   via trap), since the resolver cannot satisfy it before the JLL registers.
+- **CxxWrap maps C++ `long long` to its own `CxxLongLong` Julia type, not
+  `Int64`** — a zero-copy view of a `vtkIdTypeArray` would silently convert
+  (copy) when stored in the `VTKDataArray{T}` wrapper. The shim's zero-copy
+  workers remap `long long`/`unsigned long long` to `long`/`unsigned long`
+  (Int64/UInt64 on LP64) so views stay aliased; keep that mapping if the
+  workers change.
 - **Never destroy VTK smart pointers directly in finalizers.** The specialized
   CxxWrap finalizer queues them; serial high-level calls drain automatically,
   while multithreaded/raw batches need `drain_vtk_deletions(force=true)` at a

@@ -92,11 +92,12 @@ public downcast, points, points_array, set_points!
 public cell_data, field_array, field_data, point_data, remove_array!, set_array!
 public activate!, activate_cell_data!, activate_point_data!, active_array
 public cell, cell_connectivity, cell_type, cells, coordinates, eachcell, eachpoint
+public poly_connectivity
 public bounds, center, dimensions, extent, ncells, npoints
 public array_range, direction, origin, spacing
 public Reader, Writer, load, read, register_format!, save
 public CGNSReader, EnSightReader, eachstep, read_at, read_timestep, timesteps
-public calculator, clip, contour, gradient, plane, slice, threshold
+public calculator, clean, clip, contour, gradient, plane, slice, threshold, triangulate
 public cell_to_point, extract_surface, point_to_cell
 public line_source, sample_over_line, stream_tracer
 public Pipeline, connect!, noutputs, output, outputs, pipeline, set_input!, update!, VTKCancelledError

@@ -2,6 +2,7 @@
 vtkArrayDownCast_impl
 /.*PrintSelf.*/
 /.*PrintValues.*/
+/.*PrintDebug.*/
 void vtkObjectBase::Print(ostream &)
 void vtkObjectBase::PrintHeader(ostream &, vtkIndent)
 void vtkObjectBase::PrintTrailer(ostream &, vtkIndent)
