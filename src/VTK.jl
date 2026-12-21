@@ -78,6 +78,7 @@ include("filters.jl")
 include("io.jl")
 include("temporal.jl")
 include("display.jl")
+include("plotting.jl")
 
 # Built-in format registry entries (needs read_ensight/read_cgns from temporal.jl).
 _register_builtin_formats!()

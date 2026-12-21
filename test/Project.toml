@@ -1,12 +1,15 @@
 [deps]
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
 CGNS_jll = "5232ba32-63ef-5a57-8e6a-e52ba13cfec0"
+GeometryBasics = "5c1252a2-5f33-56bf-86c9-59e7332b4326"
+Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"
 ReadVTK = "dc215faf-f008-4882-a9f7-a79a826fadc3"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 VTK = "edae8264-62cc-4a28-b386-35547e921c71"
 WriteVTK = "64499a7a-5c06-52f2-abe2-ccb03c286192"
 
 [sources]
-VTK = {path = ".."}
+VTK = { path = ".." }
 
 [compat]
 Test = "1"

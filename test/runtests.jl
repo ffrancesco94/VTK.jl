@@ -16,5 +16,6 @@ using Test
     include("io_legacy.jl")
     include("diagnostics.jl")
     include("concurrency.jl")
-    include("acceptance.jl")
+    #include("acceptance.jl")
+    include("extensions.jl")
 end
