@@ -13,6 +13,7 @@ struct DataAssociation{H, D} <: AbstractDict{String, Any}
     kind::Symbol
 end
 
+_names(value) = value === nothing ? () : (value isa AbstractString || value isa Symbol) ? (value,) : value
 _point_data_handle(grid) = GetPointData(grid)
 _cell_data_handle(grid) = GetCellData(grid)
 
@@ -97,6 +98,27 @@ function _numeric_field_array(fd, name)
     abstract_array = GetAbstractArray(fd, String(name))
     IsA(abstract_array, "vtkDataArray") != 0 || throw(VTKUnsupportedTypeError(GetClassName(abstract_array)))
     return GetArray(fd, String(name))
+end
+
+"""
+    field_arrays(data::DataAssociation, names) -> Dict{String, VTKDataArray}
+
+Collect the named arrays of `data` (`point_data`/`cell_data`/`field_data` views) 
+into a dictionary keyed by array name. `names` may be a single name, a collection of names, or `nothing`. 
+Unknown names throw `ArgumentError` listing the available arrays. 
+"""
+function field_arrays(data::DataAssociation, names)
+    fields = Dict{String, VTKDataArray}
+    for name in _names(names)
+        key = String(name)
+        haskey(data, key) || throw(
+            ArgumentError(
+                "Array '$key' not found in $(data.kind) data; available: $(sort(collect(keys(data))))"
+            )
+        )
+        fields[key] = field_array(data, key)
+    end
+    return fields
 end
 
 """

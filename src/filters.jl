@@ -165,8 +165,6 @@ function _select_array!(filter, array_name; association::Symbol = :point, compon
     return filter
 end
 
-_names(value) = value === nothing ? () : (value isa AbstractString || value isa Symbol) ? (value,) : value
-
 
 # ---- filters ----------------------------------------------------------------
 
