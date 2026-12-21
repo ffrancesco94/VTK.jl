@@ -18,4 +18,5 @@ using Test
     include("concurrency.jl")
     #include("acceptance.jl")
     include("extensions.jl")
+    include("geometrybasics.jl")
 end

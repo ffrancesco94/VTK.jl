@@ -138,6 +138,12 @@ function refresh!(a::VTKDataArray{T}) where {T}
     return a
 end
 
+# Internal helper for reinterpret-based zero-copy views
+function _view_matrix(a::VTKDataArray{T}) where {T}
+    _sync!(a)
+    return a.view
+end
+
 function _sync!(a::VTKDataArray)
     # SetNumberOfTuples does not necessarily call Modified in VTK, so MTime
     # alone cannot detect a resize. Check the shape and buffer address too;
