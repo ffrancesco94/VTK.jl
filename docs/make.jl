@@ -3,7 +3,7 @@ using Documenter, DocumenterVitepress
 using VTK
 
 makedocs(;
-    modules = [VTK, VTKBase],
+    modules = [VTK],
     authors = "Francesco",
     repo = "https://github.com/ffrancesco94/VTK.jl",
     sitename = "VTK.jl",
