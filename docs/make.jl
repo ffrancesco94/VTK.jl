@@ -1,6 +1,7 @@
 using Documenter, DocumenterVitepress
 
 using VTK
+import VTKBase
 
 makedocs(;
     modules = [VTK, VTKBase],
